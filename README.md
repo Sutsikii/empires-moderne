@@ -55,7 +55,9 @@ sudo apt install gcc-mingw-w64-i686
 ./module/build.sh
 ```
 
-Copier ensuite `module/d3d8.dll` et `module/SansBord.ini` à côté de `Empires_DMW.exe`, dans une **copie** du dossier du jeu. Pour tout enlever, supprimer ces deux fichiers.
+Copier ensuite `module/d3d8.dll`, `module/SansBord.ini` et le dossier `module/Langues` à côté de `Empires_DMW.exe`, dans une **copie** du dossier du jeu. Pour tout enlever, supprimer ces trois éléments.
+
+Pour jouer en français : Game Settings > Interface, case « Français (French) », puis relancer le jeu.
 
 ### Passer à 4 Go de mémoire
 

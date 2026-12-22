@@ -12,6 +12,7 @@
 #include <string.h>
 #include "potes.h"
 #include "regles.h"
+#include "langue.h"
 
 #define FULLSCREEN_FLAG   ((volatile BYTE *)0x0099EA96) /* options globales, octet "Full Screen Mode" */
 #define GAME_WIDTH        ((volatile DWORD *)0x0099EA2C)
@@ -344,6 +345,7 @@ static BOOL WINAPI my_ReadFile(HANDLE f, LPVOID buf, DWORD n, LPDWORD got, LPOVE
     BYTE *r = buf;
     if (!ok || n != UI_RECORD_SIZE || !got || *got != n) return ok;
     regles_ui_record(r);
+    langue_ui_record(r);
     if (*(DWORD *)(r + 656) == UI_MINIMAP_ID && !strncmp((char *)r, "SRMMiniMap", 10))
         square_minimap((float *)(r + 632));
     if (*(DWORD *)(r + 656) == UI_VSYNC_ID && !strcmp((char *)r, "GS Vsync Checkbox")) {
@@ -357,9 +359,10 @@ static BOOL WINAPI my_ReadFile(HANDLE f, LPVOID buf, DWORD n, LPDWORD got, LPOVE
 
 static int WINAPI my_LoadStringA(HINSTANCE inst, UINT id, LPSTR out, int max)
 {
-    const char *text = id == TEXT_LABEL ? "Borderless Window"
-                     : id == TEXT_HELP ? "Runs the game in a window without borders. Takes effect the next time you start the game."
+    const char *text = id == TEXT_LABEL ? langue_own(id, "Borderless Window")
+                     : id == TEXT_HELP ? langue_own(id, "Runs the game in a window without borders. Takes effect the next time you start the game.")
                      : regles_text(id);
+    if (!text) text = langue_text(inst, id);
     if (!text || !out || max <= 0) return LoadStringA(inst, id, out, max);
     lstrcpynA(out, text, max);
     return lstrlenA(out);
@@ -375,6 +378,7 @@ static void __cdecl on_populate(BYTE *form)
 {
     static SetChecked_t set_checked;
     void *box = settings_checkbox(form);
+    langue_show_choice(form);
     if (!set_checked)
         set_checked = (SetChecked_t)(void *)GetProcAddress(GetModuleHandleA("Low-Level Engine.dll"),
                                                            "?SetChecked@UICheckBox@@QAEX_N@Z");
@@ -394,6 +398,7 @@ static int __cdecl my_apply(BYTE *form, void *a, void *b)
         if (want != (GetPrivateProfileIntA("Affichage", "SansBord", 1, g_ini) != 0))
             WritePrivateProfileStringA("Affichage", "SansBord", want ? "1" : "0", g_ini);
     }
+    langue_save_choice(form);
     result = g_apply(form, a, b);
     /* Le joueur a choisi une autre resolution : on la respecte aux prochains lancements. */
     if (g_borderless && (w != *GAME_WIDTH || h != *GAME_HEIGHT) && desktop_mode(&dm))
@@ -461,6 +466,7 @@ static void setup(void)
     static int option_added;
 
     if (!option_added) {
+        langue_setup(g_ini);
         add_option(engine);
         option_added = 1;
         set_zoom();

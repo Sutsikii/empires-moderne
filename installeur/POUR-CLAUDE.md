@@ -72,7 +72,7 @@ Le code de sortie est 0 si tout va bien, 1 en cas d'erreur. Les lignes `[!]` son
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File fichiers\installer.ps1 -Desinstaller -SansQuestion
 ```
-Retire les deux fichiers et le réglage d'affichage, et remet l'ancienne `d3d8.dll` s'il y en avait une. Il reste seulement
+Retire les deux fichiers, le dossier `Langues` et le réglage d'affichage, et remet l'ancienne `d3d8.dll` s'il y en avait une. Il reste seulement
 `%APPDATA%\Empires-entre-potes.ini`, qu'on peut supprimer.
 
 ## Où en est le projet
