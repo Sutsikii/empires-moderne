@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Carte du code d'Empires</title>
+<meta name="claude:search" content="Carte interactive du code du jeu de stratégie Empires: Dawn of the Modern World. Chaque case est une classe du programme, rangée par domaine et colorée selon l'avancement de la modernisation. On cherche, on zoome dans un domaine, on ouvre une case pour voir ses fonctions, et on suit la liste des chantiers. Fond bleu nuit, cases sable, turquoise et lilas. Autres noms : cartographie, treemap, suivi de rétro-ingénierie.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10242c;--box:#18303a;--line:#2b4853;--ink:#edf3f1;--mut:#9db3b8;
+--done:#bbdd8c;--test:#a9b4f2;--todo:#e4b77c;--read:#76babf;--map:#3d5964;--ext:#24404b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+main{padding:22px max(16px,2.2vw) 48px;max-width:1720px;margin:auto}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 6px;font-weight:700}
+h2{font-size:21px;line-height:1.2;margin:0 0 4px}h3{font-size:16px;margin:18px 0 4px}
+p{margin:0 0 10px;max-width:70ch}.mut{color:var(--mut)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.top{display:grid;gap:14px;margin-bottom:14px}
+#q{width:min(100%,560px);height:48px;background:var(--box);border:1px solid var(--line);border-radius:9px;padding:0 16px}
+#q::placeholder{color:var(--mut)}
+#flt{display:flex;flex-wrap:wrap;gap:4px 6px}
+#flt button{min-height:44px;padding:0 13px;border-radius:24px;border:1px solid transparent;display:flex;align-items:center;gap:8px;font-weight:600}
+#flt button[aria-pressed=true]{background:#2b4a45;border-color:#7da184}
+#flt b{font-weight:400;color:var(--mut)}
+i.s{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:1040px){.cols{grid-template-columns:minmax(0,1fr) 390px}#side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}}
+.bar{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:8px}
+.bar span{flex:1}.bar button{height:44px;min-width:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.bar button:hover,#flt button:hover,.ch:hover{background:#1f3d48}
+#map{position:relative;border:1px solid var(--line);border-radius:12px;background:#142b34}
+.d{position:absolute;background:var(--box);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.d>button{display:flex;justify-content:space-between;gap:6px;width:100%;text-align:left;font-weight:600;line-height:1.2;padding:9px 11px 0;font-size:15px}
+.d>button span:first-child{min-width:0;overflow-wrap:anywhere;hyphens:auto}.d>button span:last-child{flex:none}.d>button:hover{text-decoration:underline}
+canvas{display:block;position:absolute;left:0;top:0;cursor:pointer}
+#tip{position:fixed;pointer-events:none;background:#071318;border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:14px;max-width:300px;z-index:5;overflow-wrap:anywhere}
+#zoom{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#zoom button{border-radius:7px;padding:9px 10px;min-height:64px;text-align:left;font-size:14px;line-height:1.25;overflow-wrap:anywhere;color:#0d1e25;display:flex;flex-direction:column;justify-content:space-between}
+#zoom small{font-size:13px}
+#zoom button[data-s=map],#zoom button[data-s=ext]{color:var(--ink)}
+#side{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ch{display:block;width:100%;text-align:left;padding:11px 8px;border-top:1px solid var(--line)}
+.ch strong{display:flex;gap:9px;align-items:baseline;line-height:1.3}.ch span{display:block;color:var(--mut);font-size:15px;padding-left:20px}
+.back{min-height:44px;color:var(--read);font-weight:600}
+.pill{display:inline-flex;gap:7px;align-items:center;font-weight:600}
+#fn{font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;max-height:320px;overflow:auto;overflow-wrap:anywhere;background:#10242c;border-radius:8px;padding:8px 12px}
+.lk{display:flex;flex-wrap:wrap;gap:6px}.lk button{background:#224350;border-radius:6px;padding:5px 9px;font-size:14px;overflow-wrap:anywhere;text-align:left}
+a{color:var(--read)}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Carte du code d'Empires</h1>
+<p class="mut" id="sum" style="max-width:none">Chargement de la carte…</p>
+<div class="top">
+<input id="q" type="search" placeholder="Mini-carte, calamité, sauvegarde, une adresse…" aria-label="Chercher dans le code">
+<div id="flt" role="group" aria-label="Filtrer par avancement"></div></div>
+<div class="cols"><section>
+<div class="bar"><button id="home" hidden>← Vue d'ensemble</button><span id="where"></span><button id="plus" aria-label="Agrandir">+</button><button id="minus" aria-label="Réduire">−</button></div>
+<div id="map"></div><div id="zoom" hidden></div>
+<p class="mut" id="foot" style="margin-top:12px"></p>
+</section><aside id="side"></aside></div>
+<div id="tip" hidden></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),nf=n=>Number(n).toLocaleString('fr-FR');
+const ST={done:'Modernisé',test:'Modifié, à valider',todo:'À moderniser',read:'Lu en détail',map:'Repéré',ext:'Code externe'};
+const css=getComputedStyle(document.documentElement),COL=Object.fromEntries(Object.keys(ST).map(k=>[k,css.getPropertyValue('--'+k).trim()]));
+let D,C=[],flt='',q='',ch='',sel=null,scale=1,FN=null,boxes=[];
+const hit=c=>(!flt||c.s===flt)&&(!ch||c.ch.includes(ch))&&(!q||c.t.includes(q)||!!FN&&/^0x[0-9a-f]{5,}/.test(q)&&(FN[c.i]||[]).some(f=>f.startsWith(q)));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function split(items,x,y,w,h,out){ // découpe en deux moitiés équilibrées
+  if(items.length===1){out.push({d:items[0],x,y,w,h});return}
+  const tot=items.reduce((a,b)=>a+b.w,0);let a=0,i=0;
+  while(i<items.length-1&&(i===0||a+items[i].w/2<tot/2))a+=items[i++].w;
+  const f=a/tot;
+  if(w>=h*1.05){split(items.slice(0,i),x,y,w*f,h,out);split(items.slice(i),x+w*f,y,w*(1-f),h,out)}
+  else{split(items.slice(0,i),x,y,w,h*f,out);split(items.slice(i),x,y+h*f,w,h*(1-f),out)}
+}
+function layout(){
+  const m=$('map'),W=m.clientWidth;if(!W||!D)return;
+  const narrow=W<560,cell=(narrow?15:Math.max(13,Math.min(19,W/62)))*scale;
+  const it=D.dom.map(d=>({...d,w:Math.max(58,d.c.length+40)})).sort((a,b)=>b.w-a.w),out=[];
+  let H;
+  if(narrow){let y=6;for(const d of it){const cols=Math.floor((W-36)/cell),h=54+Math.ceil(d.c.length/cols)*cell;out.push({d,x:6,y,w:W-12,h});y+=h}H=y+6}
+  else{H=it.reduce((a,b)=>a+b.w,0)*cell*cell*1.22/W;H=Math.max(H,460);split(it,5,5,W-10,H-10,out)}
+  m.style.height=H+'px';m.innerHTML='';boxes=[];
+  for(const o of out){
+    const e=document.createElement('div');e.className='d';e.style.cssText=`left:${o.x+4}px;top:${o.y+4}px;width:${o.w-8}px;height:${o.h-8}px`;
+    const b=document.createElement('button');b.innerHTML=`<span>${esc(o.d.n)}</span><span aria-hidden="true">↗</span>`;b.setAttribute('aria-label','Ouvrir '+o.d.n);b.onclick=()=>location.hash=o.d.k;e.append(b);m.append(e);
+    const top=b.offsetHeight+9,w=o.w-8-22,h=o.h-8-top-10,n=o.d.c.length;let s=Math.min(30*scale,w);
+    while(s>5&&Math.ceil(n/Math.floor(w/s))*s>h)s-=.25;
+    const cols=Math.max(1,Math.floor(w/s)),cv=document.createElement('canvas'),r=devicePixelRatio||1,cw=cols*s,cH=Math.ceil(n/cols)*s;
+    cv.width=cw*r;cv.height=cH*r;cv.style.cssText=`width:${cw}px;height:${cH}px;left:11px;top:${top}px`;e.append(cv);
+    const bx={d:o.d,cv,s,cols,r};boxes.push(bx);
+    const at=ev=>{const g=cv.getBoundingClientRect();return bx.d.c[Math.floor((ev.clientY-g.top)/s)*cols+Math.floor((ev.clientX-g.left)/s)]};
+    cv.onmousemove=ev=>{const c=at(ev),t=$('tip');t.hidden=!c;if(c){t.textContent=c.n+' · '+ST[c.s];t.style.left=Math.min(ev.clientX+14,innerWidth-t.offsetWidth-8)+'px';t.style.top=ev.clientY+18+'px'}};
+    cv.onmouseleave=()=>$('tip').hidden=true;
+    cv.onclick=ev=>{const c=at(ev);if(c)open(c)};
+  }
+  paint();
+}
+function paint(){
+  for(const b of boxes){const x=b.cv.getContext('2d'),g=Math.max(1,b.s*.1);x.setTransform(b.r,0,0,b.r,0,0);x.clearRect(0,0,9999,9999);
+    b.d.c.forEach((c,i)=>{const X=i%b.cols*b.s,Y=Math.floor(i/b.cols)*b.s,z=b.s-g;x.globalAlpha=hit(c)?1:.13;x.fillStyle=COL[c.s];x.beginPath();x.roundRect(X,Y,z,z,Math.min(3,z/5));x.fill();
+      if(c.ch.length){x.fillStyle='#fff';x.beginPath();x.arc(X+z*.76,Y+z*.24,Math.max(1.1,z*.1),0,7);x.fill()}
+      if(c===sel){x.globalAlpha=1;x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(X+1,Y+1,z-2,z-2)}});}
+}
+function zoom(){
+  const d=D.dom.find(d=>d.k===location.hash.slice(1));$('map').hidden=!!d;$('zoom').hidden=!d;$('home').hidden=!d;$('plus').hidden=$('minus').hidden=!!d;
+  if(d){const l=d.c.filter(hit);$('where').textContent=`${d.n} : ${nf(l.length)} cases`;
+    $('zoom').innerHTML=l.map(c=>`<button data-s="${c.s}" data-i="${c.i}" style="background:${COL[c.s]}"><span>${esc(c.n).replace(/([a-z0-9])(?=[A-Z])/g,'$1<wbr>')}</span><small>${nf(c.f)} fonction${c.f>1?'s':''}</small></button>`).join('')||'<p>Aucune case ne correspond dans ce domaine.</p>'}
+  else{const n=C.filter(hit).length;$('where').textContent=q||flt||ch?`${nf(n)} case${n>1?'s':''} en évidence`:'Vue d\'ensemble';layout()}
+}
+const view=()=>{if(location.hash.length>1)zoom();else{const n=C.filter(hit).length;$('where').textContent=q||flt||ch?`${nf(n)} case${n>1?'s':''} en évidence`:'Vue d\'ensemble';paint()}filters()};
+function filters(){
+  const n=k=>C.filter(c=>c.s===k).length;
+  $('flt').innerHTML=`<button data-f="" aria-pressed="${!flt}">Tout le code <b>${nf(C.length)}</b></button>`+Object.keys(ST).map(k=>`<button data-f="${k}" aria-pressed="${flt===k}"><i class="s" style="background:${COL[k]}"></i>${ST[k]} <b>${nf(n(k))}</b></button>`).join('');
+}
+function works(){
+  sel=null;
+  if(ch){const w=D.ch.find(w=>w.k===ch);$('side').innerHTML=`<button class="back" data-back>← Tous les chantiers</button><h2>${esc(w.n)}</h2><p class="pill"><i class="s" style="background:${COL[w.s]}"></i>${ST[w.s]}</p><h3>Le problème</h3><p>${esc(w.pb)}</p><h3>Ce que dit le code</h3><p>${esc(w.ev)}</p><h3>Ce qu'on fait</h3><p>${esc(w.fx)}</p>${w.u?`<p><a href="${esc(w.u)}">${esc(w.un)}</a></p>`:''}<h3>Cases concernées</h3><div class="lk">${C.filter(c=>c.ch.includes(ch)).map(c=>`<button data-i="${c.i}">${esc(c.n)}</button>`).join('')}</div>`}
+  else $('side').innerHTML=`<h2>Chantiers</h2><p class="mut">Touche un chantier pour voir ses cases sur la carte.</p>`+D.ch.map(w=>`<button class="ch" data-ch="${w.k}"><strong><i class="s" style="background:${COL[w.s]}"></i>${esc(w.n)}</strong><span>${esc(w.sh)}</span></button>`).join('');
+}
+async function open(c){
+  sel=c;paint();const d=D.dom.find(d=>d.c.includes(c));
+  $('side').innerHTML=`<button class="back" data-back>← Chantiers</button><h2 style="overflow-wrap:anywhere">${esc(c.n)}</h2><p class="pill"><i class="s" style="background:${COL[c.s]}"></i>${ST[c.s]}</p><p>${esc(c.x)}</p><p class="mut">${esc(d.n)}, dans ${esc(c.m)}. ${nf(c.f)} fonction${c.f>1?'s':''}, ${nf(c.b)} octets de code.${c.src?' Fichier d\'origine : '+esc(c.src)+'.':''}</p>${c.note?`<h3>Ce qu'on a lu</h3><p>${esc(c.note)}</p>`:''}${c.ch.length?`<h3>Chantiers liés</h3><div class="lk">${c.ch.map(k=>`<button data-ch="${k}">${esc(D.ch.find(w=>w.k===k).n)}</button>`).join('')}</div>`:''}<h3>Fonctions</h3><div id="fn">Chargement…</div>`;
+  if(innerWidth<1040)$('side').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  try{await fns();if(sel===c){const l=FN[c.i]||[];$('fn').textContent=l.length?l.join('\n'):'Aucune fonction propre retrouvée pour cette classe.';$('fn').style.whiteSpace='pre-wrap'}}catch(e){if(sel===c)$('fn').textContent='La liste des fonctions n\'a pas pu être chargée.'}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if('f'in b.dataset){flt=b.dataset.f;view()}
+  else if('back'in b.dataset){if(!sel)ch='';works();view()}
+  else if(b.dataset.ch){ch=b.dataset.ch;flt='';q='';$('q').value='';works();if(location.hash.length>1)location.hash='';view()}
+  else if(b.dataset.i)open(C[b.dataset.i]);
+});
+$('q').oninput=async e=>{q=norm(e.target.value.trim());if(ch){ch='';works()}if(/^0x/.test(q))try{await fns()}catch(_){}view()};
+async function fns(){return FN||=await(await fetch('fonctions.json')).json()}
+$('home').onclick=()=>location.hash='';
+$('plus').onclick=()=>{scale=Math.min(2.4,scale*1.25);layout()};$('minus').onclick=()=>{scale=Math.max(.7,scale/1.25);layout()};
+addEventListener('hashchange',()=>{if(D)zoom()});
+addEventListener('claude:export',e=>D&&e.detail.setRows('#map',C.map(c=>({Case:c.n,Domaine:c.d,Avancement:ST[c.s],Fonctions:c.f,Chantiers:c.ch.join(', ')}))));
+fetch('carte.json').then(r=>r.json()).then(j=>{D=j;
+  D.dom.forEach(d=>d.c=d.c.map(a=>{const c={n:a[0],s:a[1],f:a[2],b:a[3],m:D.mod[a[4]],x:a[5],ch:a[6]||[],src:a[7]||'',note:a[8]||'',d:d.n,i:C.length};c.t=norm([c.n,c.x,c.src,d.n,c.note,c.ch.map(k=>D.ch.find(w=>w.k===k).n).join(' '),a[9]||''].join(' '));C.push(c);return c}));
+  $('sum').textContent=D.sum;$('foot').textContent=D.foot;works();filters();zoom();
+  let w=0;const ro=new ResizeObserver(()=>{const n=$('map').clientWidth;if(n&&n!==w){w=n;layout()}});ro.observe($('map'));
+}).catch(()=>{$('sum').textContent='La carte n\'a pas pu être chargée. Recharge la page.'});
+}
+</script></body></html>

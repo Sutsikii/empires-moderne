@@ -1,0 +1,20 @@
+name: Vérifier
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aucun fichier binaire
+        run: |
+          mauvais=$(git ls-files -z | xargs -0 -r grep -IL '' -- || true)
+          if [ -n "$mauvais" ]; then echo "Fichiers binaires refusés :"; echo "$mauvais"; exit 1; fi
+      - name: Compiler le module
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-mingw-w64-i686
+          ./module/build.sh
+      - name: Syntaxe des outils
+        run: python3 -m py_compile outils/*.py

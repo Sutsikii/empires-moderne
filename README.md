@@ -1,0 +1,59 @@
+# Empires moderne
+
+Rendre *Empires: Dawn of the Modern World* (2003) agréable à jouer sur un PC d'aujourd'hui, sans toucher à ce qui fait le jeu.
+
+*English: an unofficial modernization project for Empires: Dawn of the Modern World (2003). A small module sits next to your own copy of the game (GOG 1.3) and fixes what aged badly. Issues and pull requests in English are welcome.*
+
+## Le principe
+
+Le jeu d'origine continue de tourner. Un module à nous, posé à côté, corrige ou remplace seulement ce qui gêne. On avance un chantier à la fois, avec un jeu jouable à chaque étape.
+
+Il faut ta propre copie du jeu, version GOG 1.3. **Ce dépôt ne contient aucun fichier du jeu**, ni programme, ni image, ni son, ni code décompilé.
+
+## Où en est-on
+
+Rien n'est encore validé sous Windows. Une première version du module plantait au démarrage. La version actuelle corrige ce plantage et fonctionne sous Wine, mais attend son essai sous Windows.
+
+| Chantier | État |
+|---|---|
+| Fenêtré sans bord | écrit, à valider sous Windows |
+| Écrans larges et mini-carte | écrit, à valider sous Windows |
+| Les 11 autres | à faire |
+
+Le détail de chaque chantier est dans [docs/chantiers.md](docs/chantiers.md).
+
+## Ce qu'il y a ici
+
+| Dossier | Contenu |
+|---|---|
+| `module/` | le module `d3d8.dll` : source en C, réglages, script de compilation |
+| `carte/` | la carte du code du jeu, à regarder dans un navigateur |
+| `outils/` | les scripts qui fabriquent la carte |
+| `docs/` | les chantiers et la méthode |
+
+### Voir la carte
+
+La carte montre 30 099 fonctions rangées en 2 003 cases. La couleur d'une case dit où en est le travail.
+
+```sh
+python3 -m http.server -d carte 8000
+```
+
+Puis ouvrir <http://localhost:8000>.
+
+### Compiler et essayer le module
+
+```sh
+sudo apt install gcc-mingw-w64-i686
+./module/build.sh
+```
+
+Copier ensuite `module/d3d8.dll` et `module/SansBord.ini` à côté de `Empires_DMW.exe`, dans une **copie** du dossier du jeu. Pour tout enlever, supprimer ces deux fichiers.
+
+## Participer
+
+Lire [CONTRIBUTING.md](CONTRIBUTING.md). Tester sur ton PC et raconter ce qui se passe aide déjà beaucoup.
+
+## Droits
+
+Notre travail est sous [licence MIT](LICENSE). Le jeu, son nom et ses fichiers appartiennent à leurs propriétaires. Ce projet n'est pas officiel et n'est lié ni à Stainless Steel Studios, ni à Activision, ni à GOG.

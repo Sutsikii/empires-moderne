@@ -1,0 +1,13 @@
+# Fichiers du jeu, code décompilé et résultats de compilation : jamais dans ce dépôt
+*.exe
+*.dll
+*.asi
+*.m3d
+*.ssa
+*.bat
+*.bat.orig
+*.tgz
+*.zip
+/travail/
+/outils/travail/
+__pycache__/
