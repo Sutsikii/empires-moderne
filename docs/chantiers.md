@@ -18,11 +18,11 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **État :** Écrit, à valider
 
-**Le problème.** La liste des résolutions ne montre que le 4:3, et une partie plante au-dessus de 1200 lignes, par exemple en 2560x1440.
+**Le problème.** La liste des résolutions ne montre que le 4:3, une partie plante au-dessus de 1200 lignes, par exemple en 2560x1440, et la mini-carte est fausse en écran large.
 
-**Dans le code.** Un test écrit en dur écarte tout ce qui n'est pas en 4:3. La mini-carte est dessinée dans une image de 256 x 256 pixels, trop petite sur un grand écran.
+**Dans le code.** Un test écrit en dur écarte tout ce qui n'est pas en 4:3. La mini-carte est dessinée dans une image de 256 x 256 pixels. En 1920x1080, son cadre fait 308 x 230 : le jeu écrase alors le terrain et les points de 10 % en hauteur, mais pas le cadre de vue ni les clics.
 
-**La suite.** Le module lève le filtre 4:3 et garde la mini-carte dans sa limite. Parties testées sous Wine en 1920x1080 et 2560x1440.
+**La suite.** Le module lève le filtre 4:3 et rend à la mini-carte sa forme carrée. Essai automatique sous Wine (tests/essai_jeu.py) en 1920x1080 : un clic tombait jusqu'à 10,7 cases à côté, contre moins d'une case maintenant.
 
 **Cases concernées :** `EEUIEGSEVideoTab`, `UIControlsTable`, `EEUIMiniMap`, `EEMiniMap`
 
@@ -66,13 +66,13 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 ## 6. Zoom et champ de vision
 
-**État :** À faire
+**État :** Écrit, à valider
 
-**Le problème.** Sur un grand écran, on aimerait voir une plus grande partie de la carte.
+**Le problème.** Même au maximum du dézoom, la vue reste très proche du sol.
 
-**Dans le code.** Le champ de vision de départ est écrit en dur, à 10 degrés. Un réglage Zoom Lock existe dans le registre.
+**Dans le code.** Le recul maximal de la caméra (10,54) et la distance d'affichage (26,29) sont écrits en dur. L'éditeur de cartes a déjà une vue deux fois plus lointaine. Seul l'affichage lit ces deux valeurs.
 
-**La suite.** Repérer la limite exacte du zoom, puis ajouter un réglage. Il faudra vérifier que les bords de la carte restent bien dessinés.
+**La suite.** Le module les multiplie par le réglage Dezoom de SansBord.ini (3 par défaut, 4 au maximum). Testé sous Wine en 1920x1080. En ligne, chaque joueur a déjà son propre zoom, mais voir plus loin est un avantage : à décider entre joueurs.
 
 **Cases concernées :** `EECameraControl`, `EEROUserInterface`, `GEViewport`, `Réglages du registre (nom d'origine inconnu)`
 
