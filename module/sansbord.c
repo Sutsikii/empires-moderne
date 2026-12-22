@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include "potes.h"
 
 #define FULLSCREEN_FLAG   ((volatile BYTE *)0x0099EA96) /* options globales, octet "Full Screen Mode" */
 #define GAME_WIDTH        ((volatile DWORD *)0x0099EA2C)
@@ -351,8 +352,26 @@ static void redirect_call(DWORD at, void *from, void *to)
     if (p[0] == 0xE8 && p + 5 + *(LONG *)(p + 1) == (BYTE *)from) poke(p + 1, &rel, 4);
 }
 
+/* Le jeu charge son module reseau apres nous : on le guette. */
+static HMODULE WINAPI my_LoadLibraryA(LPCSTR name)
+{
+    HMODULE m = LoadLibraryA(name);
+    potes_watch(g_ini);
+    return m;
+}
+
+static HMODULE WINAPI my_LoadLibraryExA(LPCSTR name, HANDLE file, DWORD flags)
+{
+    HMODULE m = LoadLibraryExA(name, file, flags);
+    potes_watch(g_ini);
+    return m;
+}
+
 static void add_option(HMODULE engine)
 {
+    hook_import(engine, "KERNEL32.dll", "LoadLibraryA", my_LoadLibraryA);
+    hook_import(engine, "KERNEL32.dll", "LoadLibraryExA", my_LoadLibraryExA);
+    potes_watch(g_ini);
     hook_import(engine, "KERNEL32.dll", "ReadFile", my_ReadFile);
     hook_import(engine, "USER32.dll", "LoadStringA", my_LoadStringA);
     if (!memcmp(ONLY_4_3_JNE, "\x75\x09\x51\x8B", 4)) poke(ONLY_4_3_JNE, "\x90\x90", 2);

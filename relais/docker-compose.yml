@@ -1,0 +1,13 @@
+services:
+  relais-empires:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    ports:
+      - "33330:33330/udp"
+      - "33330:33330/tcp"
+    environment:
+      MOT_DE_PASSE: ${MOT_DE_PASSE:-}
