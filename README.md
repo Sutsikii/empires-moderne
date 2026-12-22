@@ -16,12 +16,14 @@ Le mode sans bord marche sous Windows 11 en 1920x1080. La correction de la souri
 
 | Chantier | État |
 |---|---|
-| Fenêtré sans bord | marche sous Windows 11, souris à revalider |
-| Écrans larges et mini-carte | marche sous Windows 11 |
-| Dézoom jusqu'à trois fois plus loin | marche sous Windows 11 |
-| Règles de partie en plus : ressources infinies, 40 000 de population | testé sous Wine, à valider en ligne |
+| Fenêtré sans bord, souris libre | validé sous Windows 11 |
+| Écrans larges et mini-carte | validé sous Windows 11 |
+| Dézoom jusqu'à trois fois plus loin | validé sous Windows 11 |
+| Jeu en ligne avec EE2.eu | marche avec le module, à deux joueurs |
+| Règles de partie en plus : ressources infinies, 40 000 de population | marche ; une désynchronisation en ligne, cause pas encore trouvée |
 | Mémoire portée à 4 Go | écrit, à valider en jeu |
-| Les 9 autres | à faire |
+| Jeu entre potes par code, traduction française | mis de côté |
+| Les 5 autres | à faire |
 
 Le détail de chaque chantier est dans [docs/chantiers.md](docs/chantiers.md).
 

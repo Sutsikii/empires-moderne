@@ -108,14 +108,14 @@ FN=[];doms=[];cnt=collections.Counter();stw={w['k']:w['s'] for w in CH}
 for k in NAMES:
     L=sorted(G[k],key=lambda c:(c['mod'],c['fn'][0][0] if c['fn'] else 1<<40,c['n'])); cs=[]
     for c in L:
-        n=c['n']; h=chof.get(n,[]); s='ext' if n in EXT else 'test' if n in TEST else 'todo' if any(stw[x]=='todo' for x in h) else 'test' if h else 'read' if n in READ else 'map'
+        n=c['n']; h=chof.get(n,[]); e={stw[x] for x in h}-{'stop'}; s='ext' if n in EXT else 'todo' if 'todo' in e and n not in TEST else 'test' if 'test' in e else 'done' if e&{'done'} else 'read' if n in READ else 'map'
         cnt[s]+=1
         FN.append([f"0x{x[0]:x}"+(' '+x[1] if x[1] else '')+('  ('+dict(dx8='version sans TnL',dx8tnl='version TnL').get(x[4],'')+')' if len(x)>4 and x[4][:3]=='dx8' else '')+('  ~' if x[2]=='p' else '') for x in c['fn']])
         cs.append([n,s,len(c['fn']),sum(x[3] for x in c['fn']),c['mod'],desc(n,c['mod']),h,c['src'],NOTE.get(n,''),' '.join(x[1] for x in c['fn'] if x[1])[:600]])
     doms.append(dict(k=k,n=NAMES[k],c=cs)); print(k,len(cs),sum(x[2] for x in cs))
 T=sum(tot.values()); N=len(cells); print(T,sure,N,cnt,tot, [c['n'] for c in cells.values() if not c['fn']][:50])
 fr=lambda n:f'{n:,}'.replace(',','\u202f')
-S1=f"{fr(T)} fonctions retrouvées avec REA, rangées dans {fr(N)} cases. {cnt['todo']} cases à moderniser, {cnt['test']} modifiées et à valider sous Windows."
+S1=f"{fr(T)} fonctions retrouvées avec REA, rangées dans {fr(N)} cases. {cnt['done']} cases modernisées, {cnt['test']} modifiées et à valider, {cnt['todo']} à moderniser."
 FT=f"Une case est une classe du programme, avec son nom d'origine donné par les développeurs. Un point blanc signale un chantier. {round(100*sure/T)} % des fonctions sont rattachées à leur classe par une preuve, comme un nom ou une table de la classe. Les autres, marquées ~, le sont par leur position dans le fichier. « Repéré » veut dire identifié automatiquement, pas encore relu. Relevé du 22 décembre 2026."
 json.dump(dict(sum=S1,foot=FT,mod=MOD,dom=doms,ch=[{a:b for a,b in w.items() if a!='c'} for w in CH]),open(SITE+'/carte.json','w'),ensure_ascii=False,separators=(',',':'))
 json.dump(FN,open(SITE+'/fonctions.json','w'),ensure_ascii=False,separators=(',',':'))

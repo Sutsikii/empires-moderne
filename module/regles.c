@@ -34,7 +34,7 @@
 /* Joueur, une fois la partie lancee. */
 #define POPULATION_LIMIT 0x005CCC94               /* fonction du jeu */
 #define POPULATION_PER_PLAYER ((volatile int *)0x0099EF38)
-#define MAX_POPULATION   40000                    /* ce qu'a chacun a deux, avec la limite au maximum */
+#define MAX_POPULATION   40000                    /* affiche a l'ecran, pour toutes les civilisations */
 #define PLAYER_POWERS    0xD08
 #define PLAYER_CIV       0xD58
 #define PLAYER_HOUSES    0xE9C
@@ -55,7 +55,7 @@
 #define MESSAGE_VALUE    0x28
 #define ID_HELLO         0x5B01                   /* invite : j'ai ce module, valeur = version */
 #define ID_RULES         0x5B02                   /* hote : voici les regles */
-#define PROTOCOL         1                        /* a changer si le calcul d'une regle change */
+#define PROTOCOL         2                        /* a changer si le calcul d'une regle change */
 
 /* Ecran de creation : deux cases que le jeu contient mais n'affiche jamais. */
 #define SCREENS          (*(void **)0x0099FCD0)
@@ -146,7 +146,8 @@ static int __fastcall my_population_limit(BYTE *player, void *unused, int withou
     int bonus = *(int *)(player + PLAYER_HOUSE_BONUS), houses;
     int limit = *(int *)(player + PLAYER_POP_BONUS) + *POPULATION_PER_PLAYER + bonus;
     (void)unused;
-    if (active_rules() & RULE_POPULATION) return MAX_POPULATION;
+    if (active_rules() & RULE_POPULATION) limit = MAX_POPULATION, without_houses = 1;
+    /* Ce pouvoir fait compter chaque unite pour moitie : le jeu double la limite et divise l'affichage. */
     if ((*(BYTE **)(player + PLAYER_POWERS))[6] & 0x10) limit = 2 * limit - 1;
     if ((BYTE)without_houses || !civilization(*(DWORD *)(*(BYTE **)(player + PLAYER_CIV) + 0x16D4))[CIV_NEEDS_HOUSES])
         return limit;
