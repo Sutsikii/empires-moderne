@@ -75,36 +75,65 @@ static void centre(int w, int h, int *x, int *y)
     if (*y < mi.rcMonitor.top) *y = mi.rcMonitor.top;
 }
 
-/* ---- Souris et Alt+Tab ----
- * En mode fenetre, le jeu prend la souris en exclusivite avec DirectInput, qui bloque alors le
- * curseur de Windows. Il ne la rend pas quand on le quitte et essaie meme de la reprendre a
- * chaque image. On la rend donc nous-memes, et on ne laisse le jeu la reprendre qu'a son retour. */
-#define MOUSE_RESUME  4   /* rangs dans la table de la classe ISMouse */
+/* ---- Souris ----
+ * Le jeu lit la position du curseur de Windows, mais en mode fenetre il prend aussi la souris en
+ * exclusivite avec DirectInput, ce qui fige ce curseur au milieu de l'ecran. On utilise donc le
+ * mode partage, que le jeu emploie deja en plein ecran. On rend aussi la souris quand on quitte
+ * le jeu, qui essaie sinon de la reprendre a chaque image. */
+#define MOUSE_REFRESH 3   /* rangs dans la table de la classe ISMouse */
+#define MOUSE_RESUME  4
 #define MOUSE_SUSPEND 6
+#define MOUSE_SHARED(mouse) (*(int *)((BYTE *)(mouse) + 0x04)) /* 0 = exclusif, 1 = partage */
+#define MOUSE_DEVICE(mouse) (*(void **)((BYTE *)(mouse) + 0x5C))
+#define DEVICE_UNACQUIRE 8
 
 typedef void (__thiscall *MouseCall_t)(void *);
-static MouseCall_t g_mouse_resume;
+typedef HRESULT (WINAPI *Unacquire_t)(void *);
+static MouseCall_t g_mouse_refresh, g_mouse_resume;
 static void **g_mouse; /* gISMouse */
+
+static void clip_cursor(HWND w);
 
 static BOOL game_in_front(void)
 {
     return !g_window || (g_active && GetForegroundWindow() == g_window);
 }
 
+/* Le mode ne peut changer que souris rendue. Le jeu la reprend ensuite de lui-meme. */
+static void share_mouse(void *mouse)
+{
+    void *device = MOUSE_DEVICE(mouse);
+    if (MOUSE_SHARED(mouse)) return;
+    MOUSE_SHARED(mouse) = 1;
+    ((Unacquire_t)(*(void ***)device)[DEVICE_UNACQUIRE])(device);
+    if (g_window) clip_cursor(g_window);
+}
+
+static void __fastcall my_mouse_refresh(void *mouse)
+{
+    share_mouse(mouse);
+    g_mouse_refresh(mouse);
+}
+
 static void __fastcall my_mouse_resume(void *mouse)
 {
+    share_mouse(mouse);
     if (game_in_front()) g_mouse_resume(mouse);
 }
 
 static void watch_mouse(HMODULE engine)
 {
-    void **table = (void **)(void *)GetProcAddress(engine, "??_7ISMouse@@6B@"), *repl = (void *)my_mouse_resume;
+    void **table = (void **)(void *)GetProcAddress(engine, "??_7ISMouse@@6B@");
+    void *refresh = (void *)my_mouse_refresh, *resume = (void *)my_mouse_resume;
     if (g_mouse_resume || !table ||
+        table[MOUSE_REFRESH] != (void *)GetProcAddress(engine, "?Refresh@ISMouse@@UAEXXZ") ||
         table[MOUSE_RESUME] != (void *)GetProcAddress(engine, "?Resume@ISMouse@@UAEXXZ") ||
         table[MOUSE_SUSPEND] != (void *)GetProcAddress(engine, "?Suspend@ISMouse@@UAEXXZ")) return;
     g_mouse = (void **)(void *)GetProcAddress(engine, "?gISMouse@@3PAVISMouse@@A");
+    g_mouse_refresh = (MouseCall_t)table[MOUSE_REFRESH];
     g_mouse_resume = (MouseCall_t)table[MOUSE_RESUME];
-    poke(&table[MOUSE_RESUME], &repl, sizeof repl);
+    poke(&table[MOUSE_REFRESH], &refresh, sizeof refresh);
+    poke(&table[MOUSE_RESUME], &resume, sizeof resume);
 }
 
 static void release_mouse(void)

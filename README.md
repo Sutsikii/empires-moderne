@@ -12,11 +12,11 @@ Il faut ta propre copie du jeu, version GOG 1.3. **Ce dépôt ne contient aucun 
 
 ## Où en est-on
 
-Le mode sans bord marche sous Windows 11 en 1920x1080. La correction de la souris après Alt+Tab attend son essai sous Windows. Les autres chantiers écrits restent à valider en jeu.
+Le mode sans bord marche sous Windows 11 en 1920x1080. La correction de la souris figée attend son essai sous Windows. Les autres chantiers écrits restent à valider en jeu.
 
 | Chantier | État |
 |---|---|
-| Fenêtré sans bord | marche sous Windows 11, souris après Alt+Tab à revalider |
+| Fenêtré sans bord | marche sous Windows 11, souris à revalider |
 | Écrans larges et mini-carte | écrit, à valider sous Windows |
 | Mémoire portée à 4 Go | écrit, à valider en jeu |
 | Les 10 autres | à faire |
