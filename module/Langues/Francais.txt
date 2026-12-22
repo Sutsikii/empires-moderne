@@ -2212,9 +2212,6 @@
 1:30671=Triche : 
 1:30673=Utiliser le défaut
 1:30675=Filtre de civ
-1:30679=Sauvegarde auto.
-1:30680=Sauvegarde rapide
-1:30681=Partie enregistrée
 1:30900=Partie sauvegardée sous :
 1:31001=Rapide
 1:31002=Intelligente

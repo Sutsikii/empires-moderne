@@ -158,7 +158,7 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **Dans le code.** Les textes sont dans deux fichiers à part, Language.dll et Language2.dll. Ceux des campagnes sont ailleurs et restent à compter.
 
-**Fait.** Le module donne au jeu les textes de `module/Langues/Francais.txt` à la place de ceux de ces deux fichiers, sans les modifier (`module/langue.c`). Le choix est dans Game Settings > Interface et prend effet au lancement suivant. Les mots viennent du manuel français officiel.
+**Fait.** Le module donne au jeu les textes de `module/Langues/Francais.txt` à la place de ceux de ces deux fichiers, sans les modifier (`module/langue.c`). Le choix est dans Game Settings > Interface et prend effet au lancement suivant. Les mots viennent du manuel français officiel. Sept textes restent en anglais exprès : trois servent de noms de fichiers (sauvegardes et parties enregistrées), quatre de noms de joueurs, que le jeu compare en ligne.
 
 **En réseau.** Seul l'affichage change. Le contrôle de synchronisation du jeu ne contient qu'un texte, le nom des joueurs : les noms des ordinateurs et du joueur neutre restent donc en anglais. Vérifié dans le code et en mémoire, pas encore dans une partie entre un joueur en français et un joueur en anglais.
 

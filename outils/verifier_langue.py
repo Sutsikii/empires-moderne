@@ -8,6 +8,13 @@ import sys
 
 LONGUEUR_MAX = 4480          # tampon du jeu, en octets
 
+# Textes à laisser en anglais : le jeu ne fait pas que les afficher.
+A_GARDER = {
+    30679: "nom de fichier", 30680: "nom de fichier", 30681: "nom de fichier",
+    20535: "nom de joueur", 20553: "nom de joueur",       # comparés entre joueurs en ligne
+    29050: "nom de joueur", 29057: "nom de joueur",
+}
+
 
 def erreurs(chemin):
     vus = {}
@@ -21,6 +28,8 @@ def erreurs(chemin):
         cle, texte = (m[1], int(m[2])), m[3]
         if cle[1] > 0xFFFF:
             yield n, "numéro trop grand"
+        if cle[0] == "1" and cle[1] in A_GARDER:
+            yield n, f"à laisser en anglais ({A_GARDER[cle[1]]})"
         if cle in vus:
             yield n, f"même numéro qu'à la ligne {vus[cle]}"
         vus[cle] = n
