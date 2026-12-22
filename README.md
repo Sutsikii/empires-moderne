@@ -17,8 +17,9 @@ Le mode sans bord marche sous Windows 11 en 1920x1080. La correction de la souri
 | Chantier | État |
 |---|---|
 | Fenêtré sans bord | marche sous Windows 11, souris à revalider |
-| Écrans larges et mini-carte | écrit, à valider sous Windows |
-| Dézoom jusqu'à trois fois plus loin | écrit, à valider sous Windows |
+| Écrans larges et mini-carte | marche sous Windows 11 |
+| Dézoom jusqu'à trois fois plus loin | marche sous Windows 11 |
+| Règles de partie en plus : ressources infinies, 40 000 de population | testé sous Wine, à valider en ligne |
 | Mémoire portée à 4 Go | écrit, à valider en jeu |
 | Les 9 autres | à faire |
 
