@@ -1,10 +1,10 @@
 # Les chantiers
 
-Constats tirés de la lecture du code, sauf mention contraire. Le texte vient de `outils/desc.py`.
+Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est produit par `outils/chantiers.py`.
 
 ## 1. Fenêtré sans bord
 
-**État :** Écrit, à valider sous Windows
+**État :** Écrit, à valider
 
 **Le problème.** Le jeu ne propose que le plein écran, et Alt+Tab est pénible.
 
@@ -16,7 +16,7 @@ Constats tirés de la lecture du code, sauf mention contraire. Le texte vient de
 
 ## 2. Écrans larges et mini-carte
 
-**État :** Écrit, à valider sous Windows
+**État :** Écrit, à valider
 
 **Le problème.** La liste des résolutions ne montre que le 4:3, et une partie plante au-dessus de 1200 lignes, par exemple en 2560x1440.
 
@@ -42,13 +42,13 @@ Constats tirés de la lecture du code, sauf mention contraire. Le texte vient de
 
 ## 4. Mémoire limitée à 2 Go
 
-**État :** À faire
+**État :** Écrit, à valider
 
 **Le problème.** Le jeu ne peut utiliser que 2 Go, même sur un PC qui en a 32.
 
-**Dans le code.** L'en-tête de Empires_DMW.exe ne porte pas l'autorisation « grandes adresses ».
+**Dans le code.** L'en-tête de Empires_DMW.exe ne porte pas l'autorisation « grandes adresses ». En multijoueur, le jeu contrôle Low-Level Engine.dll, sxlrt233.dll, TCP Protocol.dll et une partie du dossier Data, mais Empires_DMW.exe n'est pas dans cette liste.
 
-**La suite.** L'activer sur une copie du programme pour passer à 4 Go, puis tester une longue partie.
+**La suite.** Le script memoire/Activer-4Go.ps1 crée une copie du programme qui accepte 4 Go, sans toucher à l'original. Reste à jouer une longue partie avec cette copie.
 
 **Cases concernées :** `EpicEngine`
 

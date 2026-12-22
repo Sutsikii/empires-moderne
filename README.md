@@ -18,7 +18,8 @@ Rien n'est encore validé sous Windows. Une première version du module plantait
 |---|---|
 | Fenêtré sans bord | écrit, à valider sous Windows |
 | Écrans larges et mini-carte | écrit, à valider sous Windows |
-| Les 11 autres | à faire |
+| Mémoire portée à 4 Go | écrit, à valider en jeu |
+| Les 10 autres | à faire |
 
 Le détail de chaque chantier est dans [docs/chantiers.md](docs/chantiers.md).
 
@@ -27,6 +28,7 @@ Le détail de chaque chantier est dans [docs/chantiers.md](docs/chantiers.md).
 | Dossier | Contenu |
 |---|---|
 | `module/` | le module `d3d8.dll` : source en C, réglages, script de compilation |
+| `memoire/` | le script qui crée une copie du jeu acceptant 4 Go de mémoire |
 | `carte/` | la carte du code du jeu, à regarder dans un navigateur |
 | `outils/` | les scripts qui fabriquent la carte |
 | `docs/` | les chantiers et la méthode |
@@ -49,6 +51,16 @@ sudo apt install gcc-mingw-w64-i686
 ```
 
 Copier ensuite `module/d3d8.dll` et `module/SansBord.ini` à côté de `Empires_DMW.exe`, dans une **copie** du dossier du jeu. Pour tout enlever, supprimer ces deux fichiers.
+
+### Passer à 4 Go de mémoire
+
+Ouvrir PowerShell dans le dossier du jeu, puis lancer le script en donnant son chemin :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\chemin\vers\Activer-4Go.ps1
+```
+
+Il crée `Empires_DMW_4Go.exe`, à lancer à la place du programme habituel. L'original n'est pas modifié. Pour revenir en arrière, supprimer la copie.
 
 ## Participer
 
