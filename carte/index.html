@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#10242c;--box:#18303a;--line:#2b4853;--ink:#edf3f1;--mut:#9db3b8;
---done:#bbdd8c;--test:#a9b4f2;--todo:#e4b77c;--read:#76babf;--map:#3d5964;--ext:#24404b}
+--done:#bbdd8c;--test:#a9b4f2;--todo:#e4b77c;--read:#76babf;--map:#3d5964;--ext:#24404b;--stop:#7d8a90}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 main{padding:22px max(16px,2.2vw) 48px;max-width:1720px;margin:auto}
@@ -64,7 +64,7 @@ a{color:var(--read)}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),nf=n=>Number(n).toLocaleString('fr-FR');
-const ST={done:'Modernisé',test:'Modifié, à valider',todo:'À moderniser',read:'Lu en détail',map:'Repéré',ext:'Code externe'};
+const ST={done:'Modernisé',test:'Modifié, à valider',todo:'À moderniser',read:'Lu en détail',map:'Repéré',ext:'Code externe',stop:'Mis de côté'};
 const css=getComputedStyle(document.documentElement),COL=Object.fromEntries(Object.keys(ST).map(k=>[k,css.getPropertyValue('--'+k).trim()]));
 let D,C=[],flt='',q='',ch='',sel=null,scale=1,FN=null,boxes=[];
 const hit=c=>(!flt||c.s===flt)&&(!ch||c.ch.includes(ch))&&(!q||c.t.includes(q)||!!FN&&/^0x[0-9a-f]{5,}/.test(q)&&(FN[c.i]||[]).some(f=>f.startsWith(q)));
@@ -115,7 +115,7 @@ function zoom(){
 const view=()=>{if(location.hash.length>1)zoom();else{const n=C.filter(hit).length;$('where').textContent=q||flt||ch?`${nf(n)} case${n>1?'s':''} en évidence`:'Vue d\'ensemble';paint()}filters()};
 function filters(){
   const n=k=>C.filter(c=>c.s===k).length;
-  $('flt').innerHTML=`<button data-f="" aria-pressed="${!flt}">Tout le code <b>${nf(C.length)}</b></button>`+Object.keys(ST).map(k=>`<button data-f="${k}" aria-pressed="${flt===k}"><i class="s" style="background:${COL[k]}"></i>${ST[k]} <b>${nf(n(k))}</b></button>`).join('');
+  $('flt').innerHTML=`<button data-f="" aria-pressed="${!flt}">Tout le code <b>${nf(C.length)}</b></button>`+Object.keys(ST).filter(k=>k!=='stop').map(k=>`<button data-f="${k}" aria-pressed="${flt===k}"><i class="s" style="background:${COL[k]}"></i>${ST[k]} <b>${nf(n(k))}</b></button>`).join('');
 }
 function works(){
   sel=null;

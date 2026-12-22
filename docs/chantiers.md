@@ -4,43 +4,55 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 ## 1. Fenêtré sans bord
 
-**État :** Écrit, à valider
+**État :** Validé
 
 **Le problème.** Le jeu ne propose que le plein écran, et Alt+Tab est pénible.
 
 **Dans le code.** Le mode fenêtré existe déjà dans le code, sous le réglage caché Full Screen Mode. Il n'est dans aucun menu.
 
-**La suite.** Un module ajouté à côté du jeu active ce mode, retire le cadre et ajoute une case dans Game Settings, onglet Video. Le mode sans bord marche sous Windows 11 en 1920x1080. Premiers essais : la souris restait figée au milieu de l'écran. Le module passe maintenant la souris en mode partagé et la rend dès qu'on quitte le jeu, à revalider sous Windows.
+**La suite.** Un module ajouté à côté du jeu active ce mode, retire le cadre et ajoute une case dans Game Settings, onglet Video. Validé en jeu sous Windows 11 en 1920x1080, avec deux écrans.
 
 **Cases concernées :** `DX8Screen`, `DX8TnLScreen`, `GEWindow`, `EEUIEGSEVideoTab`
 
 ## 2. Écrans larges et mini-carte
 
-**État :** Écrit, à valider
+**État :** Validé
 
 **Le problème.** La liste des résolutions ne montre que le 4:3, une partie plante au-dessus de 1200 lignes, par exemple en 2560x1440, et la mini-carte est fausse en écran large.
 
 **Dans le code.** Un test écrit en dur écarte tout ce qui n'est pas en 4:3. La mini-carte est dessinée dans une image de 256 x 256 pixels. En 1920x1080, son cadre fait 308 x 230 : le jeu écrase alors le terrain et les points de 10 % en hauteur, mais pas le cadre de vue ni les clics.
 
-**La suite.** Le module lève le filtre 4:3 et rend à la mini-carte sa forme carrée. Essai automatique sous Wine (tests/essai_jeu.py) en 1920x1080 : un clic tombait jusqu'à 10,7 cases à côté, contre moins d'une case maintenant.
+**La suite.** Le module lève le filtre 4:3 et rend à la mini-carte sa forme carrée. Essai automatique sous Wine (tests/essai_jeu.py) en 1920x1080 : un clic tombait jusqu'à 10,7 cases à côté, contre moins d'une case maintenant. Mini-carte validée en jeu sous Windows 11.
 
 **Cases concernées :** `EEUIEGSEVideoTab`, `UIControlsTable`, `EEUIMiniMap`, `EEMiniMap`
 
 ## 3. Souris figée ou imprécise
 
-**État :** À faire
+**État :** Validé
 
 **Le problème.** Des joueurs voient le curseur se figer quand l'affichage Windows est à plus de 100 %.
 
-**Dans le code.** Le jeu lit toujours la souris par DirectInput. Une autre fonction, qui suit le vrai curseur Windows, existe dans le module d'affichage mais n'est pas utilisée par UpdateMouse.
+**Dans le code.** Le jeu lit la position du curseur de Windows, mais prend la souris en exclusivité quand il est en fenêtre, ce qui fige ce curseur.
 
-**La suite.** Brancher la lecture du curseur Windows et tester avec plusieurs mises à l'échelle.
+**La suite.** Le module passe la souris en mode partagé et la rend dès qu'on quitte le jeu. Validé en jeu sous Windows 11. Pas essayé avec un affichage Windows à plus de 100 %.
 
 **Cases concernées :** `DX8Rasterizer`, `ISMouse`, `Réglages du registre (nom d'origine inconnu)`
 
 [Témoignages sur le forum GOG](https://www.gog.com/forum/empires_dawn_of_the_modern_world/mouse_cursor_doesnt_move)
 
-## 4. Mémoire limitée à 2 Go
+## 4. Règles de partie en plus
+
+**État :** Écrit, à valider
+
+**Le problème.** Les ressources s'épuisent, et il faut des maisons pour agrandir son armée.
+
+**Dans le code.** L'écran de création contient des cases jamais affichées, et les options de partie ont un octet libre que le jeu recopie déjà. La limite de population passe par une seule fonction.
+
+**La suite.** Deux cases en plus : Unlimited Resources, et 40,000 Population. Une première partie en ligne, avec deux ordinateurs, s'est désynchronisée après une vingtaine de minutes. Cause pas encore trouvée : voir docs/regles-partie.md.
+
+**Cases concernées :** `EEGameOptions`, `EEMGameOptions`, `EEMFullGameOptions`, `EEPlayer`, `EEUGGather`
+
+## 5. Mémoire limitée à 2 Go
 
 **État :** Écrit, à valider
 
@@ -52,7 +64,7 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **Cases concernées :** `EpicEngine`
 
-## 5. Réglages automatiques de 2003
+## 6. Réglages automatiques de 2003
 
 **État :** À faire
 
@@ -64,19 +76,19 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **Cases concernées :** `EpicEngine`, `Réglages du registre (nom d'origine inconnu)`
 
-## 6. Zoom et champ de vision
+## 7. Zoom et champ de vision
 
-**État :** Écrit, à valider
+**État :** Validé
 
 **Le problème.** Même au maximum du dézoom, la vue reste très proche du sol.
 
 **Dans le code.** Le recul maximal de la caméra (10,54) et la distance d'affichage (26,29) sont écrits en dur. L'éditeur de cartes a déjà une vue deux fois plus lointaine. Seul l'affichage lit ces deux valeurs.
 
-**La suite.** Le module les multiplie par le réglage Dezoom de SansBord.ini (3 par défaut, 4 au maximum). Testé sous Wine en 1920x1080. En ligne, chaque joueur a déjà son propre zoom, mais voir plus loin est un avantage : à décider entre joueurs.
+**La suite.** Le module les multiplie par le réglage Dezoom de SansBord.ini (3 par défaut, 4 au maximum). Validé en jeu sous Windows 11. En ligne, chaque joueur a déjà son propre zoom, mais voir plus loin est un avantage : à décider entre joueurs.
 
 **Cases concernées :** `EECameraControl`, `EEROUserInterface`, `GEViewport`, `Réglages du registre (nom d'origine inconnu)`
 
-## 7. Textes trop petits en 1440p et 4K
+## 8. Textes trop petits en 1440p et 4K
 
 **État :** À faire
 
@@ -88,7 +100,7 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **Cases concernées :** `GEFont`, `UIFontTable`
 
-## 8. Anticrénelage
+## 9. Anticrénelage
 
 **État :** À faire
 
@@ -100,7 +112,7 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **Cases concernées :** `DX8Rasterizer`, `DX8TnLRasterizer`
 
-## 9. Synchronisation verticale
+## 10. Synchronisation verticale
 
 **État :** À faire
 
@@ -112,33 +124,33 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **Cases concernées :** `GERasterizer`, `Réglages du registre (nom d'origine inconnu)`
 
-## 10. Jouer en ligne
+## 11. Jouer en ligne
 
-**État :** À faire
+**État :** Validé
 
 **Le problème.** Les serveurs GameSpy ont fermé en 2014, donc les écrans en ligne ne mènent nulle part.
 
 **Dans le code.** Les adresses gamespy.com sont écrites dans le programme.
 
-**La suite.** EE2.eu fournit un remplaçant gratuit pour la version GOG 1.3, sorti en version 0.9 en novembre 2026. Il faut un compte chez eux. À tester avec notre module avant de le conseiller.
+**La suite.** EE2.eu fournit un remplaçant gratuit pour la version GOG 1.3. Il faut un compte chez eux, et que chaque joueur l'installe. Une partie de plus de 30 minutes à deux a été jouée avec notre module, sans coupure.
 
 **Cases concernées :** `EEGameSpy`, `SDK GameSpy et code du compilateur`, `EEUIEGSCLSE*`
 
 [Page du projet EE2.eu](https://www.ee2.eu/download/multiplayer/)
 
-## 11. Rejoindre un ami en direct
+## 12. Rejoindre un ami en direct
 
-**État :** À faire
+**État :** Mis de côté
 
 **Le problème.** Lancer une partie à deux demande de passer par plusieurs écrans.
 
 **Dans le code.** Le programme comprend hostgame et joinbyip au lancement, avec un nom de joueur et un mot de passe.
 
-**La suite.** Vérifier la forme exacte de ces options, puis faire un lanceur « héberger » et « rejoindre ».
+**La suite.** Un relais avec un code de partie est écrit (module/potes.c et relais/). Il est mis de côté : le jeu refuse deux joueurs qui ont la même clé, et EE2.eu suffit pour jouer entre amis.
 
 **Cases concernées :** `Ligne de commande (nom d'origine inconnu)`, `TCPProtocol`, `EEClient`, `EEServer`
 
-## 12. Vidéos et codecs
+## 13. Vidéos et codecs
 
 **État :** À faire
 
@@ -150,14 +162,14 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **Cases concernées :** `DX8Movie`
 
-## 13. Traduction française
+## 14. Traduction française
 
-**État :** À faire
+**État :** Mis de côté
 
 **Le problème.** Le jeu est entièrement en anglais.
 
 **Dans le code.** Les textes sont dans deux fichiers à part, Language.dll et Language2.dll. Ceux des campagnes sont ailleurs et restent à compter.
 
-**La suite.** Traduire une copie de ces deux fichiers, sans toucher au programme.
+**La suite.** Une option de langue et des textes traduits sont écrits dans une branche à part. Le travail est arrêté : les voix restent en anglais, et c'était le plus intéressant.
 
 **Cases concernées :** `Textes : Language.dll`, `Textes : Language2.dll`, `UResourceFile`
