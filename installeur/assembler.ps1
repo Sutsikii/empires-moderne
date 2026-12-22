@@ -3,8 +3,9 @@
 # Le module vient de module\build.sh ; -Module indique un d3d8.dll rangé ailleurs.
 # Le SansBord.ini donné contient l'adresse publique et le mot de passe du relais : ne pas publier le zip.
 param([Parameter(Mandatory)][string]$Reglages, [Parameter(Mandatory)][string]$Sortie,
-      [string]$Module = (Join-Path (Split-Path $PSScriptRoot) 'module\d3d8.dll'))
+      [string]$Module)
 $ErrorActionPreference = 'Stop'
+if (-not $Module) { $Module = Join-Path (Split-Path $PSScriptRoot) 'module\d3d8.dll' }
 $ini = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $Reglages).ProviderPath)
 if ($ini -notmatch '(?m)^Relais=\S') { throw 'Relais est vide dans ce SansBord.ini.' }
 if ($ini -match '(?m)^Relais=(192\.168\.|10\.|127\.)') { throw 'Relais est une adresse locale : un pote ne pourra pas la joindre.' }
