@@ -18,3 +18,5 @@ jobs:
           ./module/build.sh
       - name: Syntaxe des outils
         run: python3 -m py_compile outils/*.py
+      - name: Règles du relais
+        run: cd relais && python3 -m unittest
