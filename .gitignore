@@ -11,3 +11,4 @@
 /travail/
 /outils/travail/
 __pycache__/
+!installeur/*.bat
