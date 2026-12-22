@@ -18,5 +18,7 @@ jobs:
           ./module/build.sh
       - name: Syntaxe des outils
         run: python3 -m py_compile outils/*.py tests/*.py
+      - name: Textes traduits
+        run: python3 outils/verifier_langue.py module/Langues/*.txt
       - name: Règles du relais
         run: cd relais && python3 -m unittest

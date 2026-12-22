@@ -4,7 +4,7 @@
 #   installer.ps1 -Desinstaller      retire le module et remet ce qu'il y avait avant
 #   -Jeu "C:\...\Empires"            dossier du jeu, si la recherche ne le trouve pas
 #   -SansQuestion                    ne pose aucune question et ne lance pas le jeu
-# Seuls d3d8.dll et SansBord.ini sont ajoutés à côté du jeu, et Windows note de ne pas agrandir son image.
+# Seuls d3d8.dll, SansBord.ini et le dossier Langues sont ajoutés à côté du jeu, et Windows note de ne pas agrandir son image.
 # Aucun fichier du jeu n'est modifié.
 param([string]$Jeu, [switch]$Verifier, [switch]$Desinstaller, [switch]$SansQuestion, [switch]$Appliquer)
 $ErrorActionPreference = 'Stop'
@@ -12,6 +12,7 @@ $ErrorActionPreference = 'Stop'
 $Exe = 'Empires_DMW.exe'
 $Module = 'd3d8.dll'
 $Reglages = 'SansBord.ini'
+$Langues = 'Langues'
 $Sauvegarde = 'd3d8.dll.avant-potes'
 $TailleExe = 4689920          # version 1.3, celle de GOG
 $DateExe = 1096291969
@@ -183,6 +184,8 @@ function Mettre($dossier) {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $a -Force
         Unblock-File -LiteralPath $a
     }
+    $textes = Join-Path $PSScriptRoot $Langues
+    if (Test-Path -LiteralPath $textes) { Copy-Item -LiteralPath $textes -Destination $dossier -Recurse -Force }
 }
 
 function Retirer($dossier) {
@@ -190,6 +193,8 @@ function Retirer($dossier) {
     if (Est-LeModule $dll) { Remove-Item -LiteralPath $dll -Force }
     $ini = Join-Path $dossier $Reglages
     if (Test-Path -LiteralPath $ini) { Remove-Item -LiteralPath $ini -Force }
+    $textes = Join-Path $dossier $Langues
+    if (Test-Path -LiteralPath $textes) { Remove-Item -LiteralPath $textes -Recurse -Force }
     $avant = Join-Path $dossier $Sauvegarde
     if ((Test-Path -LiteralPath $avant) -and -not (Test-Path -LiteralPath $dll)) { Move-Item -LiteralPath $avant -Destination $dll }
 }

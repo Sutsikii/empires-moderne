@@ -152,12 +152,18 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 ## 13. Traduction française
 
-**État :** À faire
+**État :** À valider pour les menus, les unités et l'aide. Campagnes à faire.
 
-**Le problème.** Le jeu est entièrement en anglais.
+**Le problème.** Le jeu est entièrement en anglais, et GOG ne vend pas de version française.
 
 **Dans le code.** Les textes sont dans deux fichiers à part, Language.dll et Language2.dll. Ceux des campagnes sont ailleurs et restent à compter.
 
-**La suite.** Traduire une copie de ces deux fichiers, sans toucher au programme.
+**Fait.** Le module donne au jeu les textes de `module/Langues/Francais.txt` à la place de ceux de ces deux fichiers, sans les modifier (`module/langue.c`). Le choix est dans Game Settings > Interface et prend effet au lancement suivant. Les mots viennent du manuel français officiel.
+
+**En réseau.** Seul l'affichage change. Le contrôle de synchronisation du jeu ne contient qu'un texte, le nom des joueurs : les noms des ordinateurs et du joueur neutre restent donc en anglais. Vérifié dans le code et en mémoire, pas encore dans une partie entre un joueur en français et un joueur en anglais.
+
+**Resté en anglais.** Les codes de triche, les crédits, et une bonne partie de l'éditeur de scénarios.
+
+**La suite.** Les textes des campagnes, rangés dans les scénarios.
 
 **Cases concernées :** `Textes : Language.dll`, `Textes : Language2.dll`, `UResourceFile`

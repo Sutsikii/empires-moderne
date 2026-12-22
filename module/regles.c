@@ -13,6 +13,7 @@
 #include <windows.h>
 #include <string.h>
 #include "regles.h"
+#include "langue.h"
 
 #define RULES            (*(volatile BYTE *)(OPTIONS + OPTIONS_RULES))
 #define RULE_RESOURCES   1
@@ -71,6 +72,8 @@
 #define TEXT_POPULATION      61002
 #define TEXT_RESOURCES_HELP  61003
 #define TEXT_POPULATION_HELP 61004
+#define TEXT_MISSING         61005                /* avant et apres le nom du joueur */
+#define TEXT_MISSING_END     61006
 #define EVENT_CHECKED    0x3E9
 #define EVENT_UNCHECKED  0x3EA
 
@@ -244,9 +247,10 @@ static void warn_missing(BYTE *slot)
     if (!add_text) add_text = (FromText_t)(void *)GetProcAddress(engine, "??YUWideString@@QAEAAV0@ABV0@@Z");
     if (!add_chars) add_chars = (FromChars_t)(void *)GetProcAddress(engine, "??YUWideString@@QAEAAV0@PBD@Z");
     if (!add_text || !add_chars) return;
-    text_from_chars(&message, "Unlimited Resources and 40,000 Population need the same game module on every PC. Missing for: ");
+    text_from_chars(&message, langue_own(TEXT_MISSING,
+        "Unlimited Resources and 40,000 Population need the same game module on every PC. Missing for: "));
     add_text(&message, slot + SLOT_NAME);
-    add_chars(&message, ". Update that player's module or untick these options.");
+    add_chars(&message, langue_own(TEXT_MISSING_END, ". Update that player's module or untick these options."));
     message_box(SCREENS, &message, 2, 0, 0, 1, 0);
     text_free(&message);
 }
@@ -362,10 +366,10 @@ void regles_ui_record(unsigned char *r)
 const char *regles_text(unsigned id)
 {
     switch (id) {
-    case TEXT_RESOURCES:       return "Unlimited Resources";
-    case TEXT_POPULATION:      return "40,000 Population";
-    case TEXT_RESOURCES_HELP:  return "Mines, trees, farms and other resources never run out.";
-    case TEXT_POPULATION_HELP: return "Every player can have 40,000 population from the start, whatever the Population Limit. No houses needed.";
+    case TEXT_RESOURCES:       return langue_own(id, "Unlimited Resources");
+    case TEXT_POPULATION:      return langue_own(id, "40,000 Population");
+    case TEXT_RESOURCES_HELP:  return langue_own(id, "Mines, trees, farms and other resources never run out.");
+    case TEXT_POPULATION_HELP: return langue_own(id, "Every player can have 40,000 population from the start, whatever the Population Limit. No houses needed.");
     }
     return NULL;
 }
