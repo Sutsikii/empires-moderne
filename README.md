@@ -18,8 +18,9 @@ Le mode sans bord marche sous Windows 11 en 1920x1080. La correction de la souri
 |---|---|
 | Fenêtré sans bord | marche sous Windows 11, souris à revalider |
 | Écrans larges et mini-carte | écrit, à valider sous Windows |
+| Dézoom jusqu'à trois fois plus loin | écrit, à valider sous Windows |
 | Mémoire portée à 4 Go | écrit, à valider en jeu |
-| Les 10 autres | à faire |
+| Les 9 autres | à faire |
 
 Le détail de chaque chantier est dans [docs/chantiers.md](docs/chantiers.md).
 
@@ -32,6 +33,7 @@ Le détail de chaque chantier est dans [docs/chantiers.md](docs/chantiers.md).
 | `installeur/` | le zip à envoyer à un pote : installation en double-clic, et un guide pour son Claude |
 | `memoire/` | le script qui crée une copie du jeu acceptant 4 Go de mémoire |
 | `carte/` | la carte du code du jeu, à regarder dans un navigateur |
+| `tests/` | l'essai automatique : lance le vrai jeu sous Wine et mesure la mini-carte et le dézoom (il faut sa copie du jeu) |
 | `outils/` | les scripts qui fabriquent la carte |
 | `docs/` | les chantiers et la méthode |
 

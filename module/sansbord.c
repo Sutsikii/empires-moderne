@@ -8,6 +8,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "potes.h"
 
@@ -18,6 +19,14 @@
 #define ONLY_4_3_JNE      ((BYTE *)0x0067DDFF)          /* le menu cache tout ce qui n'est pas en 4:3 */
 #define MAX_LIST_WIDTH    ((BYTE *)0x005A44A9)          /* largeur maximale proposee : 1600 */
 #define SPLASH_END_JNE    ((BYTE *)0x0059A150)          /* fin de l'ecran de chargement */
+#define AUTO_RESOLUTION   ((BYTE *)0x0059A811)          /* reglages automatiques : ecriture de la resolution */
+#define MINIMAP_UNIT_Y    ((BYTE *)0x007FCE34)          /* 1/600, utilise seulement par la mini-carte */
+#define MINIMAP_UNIT_X    ((BYTE *)0x007FCE38)          /* 1/800, idem */
+#define ZOOM_DISTANCE     ((BYTE *)0x007EE8A0)          /* recul maximal de la camera : -10,54 */
+#define ZOOM_FAR          ((BYTE *)0x007EE8A4)          /* distance d'affichage : 26,29 */
+#define CAMERA_FAR        ((BYTE *)0x0099FA7C)          /* les memes, dans la camera du jeu */
+#define CAMERA_DISTANCE   ((BYTE *)0x0099FA84)
+#define ZOOM_MAX          4.0f                          /* au-dela, l'eau perd ses reflets */
 #define WS_FRAMED         0x00CF0000u                   /* WS_OVERLAPPEDWINDOW */
 
 typedef HRESULT (WINAPI *Reset_t)(void *, void *);
@@ -265,16 +274,68 @@ static BOOL desktop_mode(DEVMODEA *dm)
     return EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, dm);
 }
 
-/* La mini-carte est dessinee dans une image de 256 x 256. Au-dela de 1200 lignes, son cadre
- * devient plus haut que cette image et le jeu ecrit hors de sa memoire (plantage au debut
- * d'une partie, par exemple en 2560x1440). On limite donc sa hauteur, en la gardant centree. */
-static void limit_minimap(float *rect) /* gauche, droite, bas, haut, en fraction de l'ecran */
+/* La mini-carte est dessinee dans une image de 256 x 256. Le jeu etire l'interface a la forme de
+ * l'ecran, et il n'a ete prevu que pour le 4:3, ou ce cadre est un carre de 256 pixels au plus.
+ * - En 16:9, le cadre depasse 256 pixels en largeur seulement. Le jeu ramene alors l'image entiere
+ *   dans le cadre, marge vide comprise : le terrain et les points sont ecrases en hauteur, mais pas
+ *   le cadre de vue ni les clics.
+ * - Au-dela de 1200 lignes, le cadre est plus haut que l'image et le jeu ecrit hors de sa memoire
+ *   (plantage au debut d'une partie, par exemple en 2560x1440).
+ * On rend donc au cadre sa forme carree, centree, dans la limite de l'image. Le cadre de vue, les
+ * clics et les signaux passent par deux constantes (1/800 de la largeur, 1/600 de la hauteur) qui
+ * ne servent qu'a la mini-carte : on les met a la meme echelle. */
+static void square_minimap(float *rect) /* gauche, droite, bas, haut, en fraction de l'ecran */
 {
-    float screen = (float)*GAME_HEIGHT, margin;
-    if (screen < 600.0f || (rect[2] - rect[3]) * screen <= MINIMAP_MAX) return;
-    margin = ((rect[2] - rect[3]) - MINIMAP_MAX / screen) / 2;
+    float sw = (float)*GAME_WIDTH, sh = (float)*GAME_HEIGHT, w, h, side, margin, unit;
+    if (sw < 800.0f || sh < 600.0f) return;
+    w = (rect[1] - rect[0]) * sw;
+    h = (rect[2] - rect[3]) * sh;
+    side = w < h ? w : h;
+    if (side > MINIMAP_MAX) side = MINIMAP_MAX;
+    unit = side / h / 600.0f;                  /* hauteur */
+    poke(MINIMAP_UNIT_Y, &unit, 4);
+    unit *= sh / sw;                           /* largeur : les memes pixels */
+    poke(MINIMAP_UNIT_X, &unit, 4);
+    margin = (w - side) / 2 / sw;
+    rect[0] += margin;
+    rect[1] -= margin;
+    margin = (h - side) / 2 / sh;
     rect[2] -= margin;
     rect[3] += margin;
+}
+
+/* ---- Dezoom ----
+ * La camera recule jusqu'a une distance ecrite en dur. On la multiplie, avec la distance
+ * d'affichage. C'est un reglage local : chaque joueur a deja son propre zoom en ligne. */
+static void set_zoom(void)
+{
+    static const float far_view = 26.29f, distance = -10.54f;
+    char text[16];
+    float k, far2, distance2;
+    GetPrivateProfileStringA("Affichage", "Dezoom", "1", text, sizeof text, g_ini);
+    k = (float)atof(text);
+    if (!(k > 1.0f)) return;
+    if (k > ZOOM_MAX) k = ZOOM_MAX;
+    if (memcmp(ZOOM_FAR, &far_view, 4) || memcmp(ZOOM_DISTANCE, &distance, 4)) return;
+    far2 = far_view * k;
+    distance2 = distance * k;
+    poke(ZOOM_FAR, &far2, 4);
+    poke(ZOOM_DISTANCE, &distance2, 4);
+    /* La camera du jeu a deja lu ces valeurs a son demarrage. */
+    if (!memcmp(CAMERA_FAR, &far_view, 4)) poke(CAMERA_FAR, &far2, 4);
+    if (!memcmp(CAMERA_DISTANCE, &distance, 4)) poke(CAMERA_DISTANCE, &distance2, 4);
+}
+
+/* Au premier lancement, le jeu choisit lui-meme ses reglages et repasse en 1024x768.
+ * On garde la taille de l'ecran. */
+static void keep_resolution(void)
+{
+    static const BYTE stores[] = { 0x89, 0x1D, 0x2C, 0xEA, 0x99, 0x00, 0xA3, 0x0C, 0xEA, 0x99, 0x00,
+                                   0x89, 0x0D, 0x08, 0xEA, 0x99, 0x00 };
+    BYTE nops[sizeof stores];
+    if (memcmp(AUTO_RESOLUTION, stores, sizeof stores)) return;
+    memset(nops, 0x90, sizeof nops);
+    poke(AUTO_RESOLUTION, nops, sizeof nops);
 }
 
 static BOOL WINAPI my_ReadFile(HANDLE f, LPVOID buf, DWORD n, LPDWORD got, LPOVERLAPPED ov)
@@ -283,7 +344,7 @@ static BOOL WINAPI my_ReadFile(HANDLE f, LPVOID buf, DWORD n, LPDWORD got, LPOVE
     BYTE *r = buf;
     if (!ok || n != UI_RECORD_SIZE || !got || *got != n) return ok;
     if (*(DWORD *)(r + 656) == UI_MINIMAP_ID && !strncmp((char *)r, "SRMMiniMap", 10))
-        limit_minimap((float *)(r + 632));
+        square_minimap((float *)(r + 632));
     if (*(DWORD *)(r + 656) == UI_VSYNC_ID && !strcmp((char *)r, "GS Vsync Checkbox")) {
         static const float place[4] = { 0.1885f, 0.4551f, 0.8250f, 0.7800f }; /* gauche, droite, bas, haut */
         memcpy(r + 632, place, sizeof place);
@@ -400,6 +461,7 @@ static void setup(void)
     if (!option_added) {
         add_option(engine);
         option_added = 1;
+        set_zoom();
     }
     if (g_borderless && !g_patched) {
         DEVMODEA dm;
@@ -407,6 +469,7 @@ static void setup(void)
             *GAME_WIDTH = dm.dmPelsWidth;
             *GAME_HEIGHT = dm.dmPelsHeight;
             *GAME_DEPTH = 32;
+            keep_resolution();
         }
         SetProcessDPIAware();
         if (*FULLSCREEN_FLAG) {

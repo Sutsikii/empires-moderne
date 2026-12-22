@@ -17,6 +17,6 @@ jobs:
           sudo apt-get install -y -q gcc-mingw-w64-i686
           ./module/build.sh
       - name: Syntaxe des outils
-        run: python3 -m py_compile outils/*.py
+        run: python3 -m py_compile outils/*.py tests/*.py
       - name: Règles du relais
         run: cd relais && python3 -m unittest
