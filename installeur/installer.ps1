@@ -4,7 +4,8 @@
 #   installer.ps1 -Desinstaller      retire le module et remet ce qu'il y avait avant
 #   -Jeu "C:\...\Empires"            dossier du jeu, si la recherche ne le trouve pas
 #   -SansQuestion                    ne pose aucune question et ne lance pas le jeu
-# Seuls d3d8.dll et SansBord.ini sont ajoutés à côté du jeu. Aucun fichier du jeu n'est modifié.
+# Seuls d3d8.dll et SansBord.ini sont ajoutés à côté du jeu, et Windows note de ne pas agrandir son image.
+# Aucun fichier du jeu n'est modifié.
 param([string]$Jeu, [switch]$Verifier, [switch]$Desinstaller, [switch]$SansQuestion, [switch]$Appliquer)
 $ErrorActionPreference = 'Stop'
 
@@ -216,8 +217,35 @@ function Changer($dossier) {
     }
 }
 
-function Fermer-Jeu {
-    while ($p = @(Get-Process -Name 'Empires_DMW' -ErrorAction SilentlyContinue)) {
+# Sans cela, si Windows agrandit l'affichage (125 %, 150 %), le jeu ne voit pas la vraie taille de l'écran.
+# C'est la case « Remplacer le comportement PPP élevé » des propriétés du programme, pour cet utilisateur seulement.
+function Regler-Affichage($dossier) {
+    $cle = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers'
+    $nom = Join-Path $dossier $Exe
+    $avant = ''
+    $k = Get-Item -LiteralPath $cle -ErrorAction SilentlyContinue
+    if ($k) { $avant = [string]$k.GetValue($nom, '') }
+    $mots = @($avant -split '\s+' | Where-Object { $_ -and $_ -ne '~' })
+    if ($Desinstaller) {
+        if ($mots -notcontains 'HIGHDPIAWARE') { return }
+        $mots = @($mots | Where-Object { $_ -ne 'HIGHDPIAWARE' })
+    } else {
+        if ($mots -match 'DPI') { return }          # déjà réglé par le joueur
+        $mots += 'HIGHDPIAWARE'
+        if (-not $k) { [void](New-Item -Path $cle -Force) }
+    }
+    if ($mots) { [void](New-ItemProperty -LiteralPath $cle -Name $nom -Value ('~ ' + ($mots -join ' ')) -Force) }
+    else { [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($cle.Substring(6), $true).DeleteValue($nom, $false) }
+}
+
+# Seule la copie du jeu à changer compte. Un programme dont Windows cache le chemin est pris au sérieux.
+function Jeux-Ouverts($dossier) {
+    Get-Process -Name 'Empires_DMW' -ErrorAction SilentlyContinue |
+        Where-Object { -not $_.Path -or (Split-Path $_.Path) -eq $dossier }
+}
+
+function Fermer-Jeu($dossier) {
+    while ($p = @(Jeux-Ouverts $dossier)) {
         if ($SansQuestion) { throw 'Le jeu est ouvert (parfois sans fenêtre). Ferme-le, puis relance.' }
         Attention 'Le jeu est ouvert, peut-être sans fenêtre visible.'
         if ((Read-Host 'Je le ferme ? Une partie en cours serait perdue (o/n)') -notmatch '^\s*[oOyY]') { throw 'Ferme le jeu, puis relance l''installation.' }
@@ -239,8 +267,9 @@ try {
     Write-Host "Jeu : $dossier"
 
     if ($Desinstaller) {
-        Fermer-Jeu
+        Fermer-Jeu $dossier
         Changer $dossier
+        Regler-Affichage $dossier
         if (Est-LeModule (Join-Path $dossier $Module)) { throw 'Le module est toujours là.' }
         Bien 'Module retiré, le jeu est comme avant'
         exit 0
@@ -253,9 +282,10 @@ try {
         Verifier-Relais
         exit 0
     }
-    Fermer-Jeu
+    Fermer-Jeu $dossier
     Changer $dossier
     if (-not (Est-Installe $dossier)) { throw 'Les fichiers ne sont pas arrivés dans le jeu. Ton antivirus les a peut-être retirés.' }
+    Regler-Affichage $dossier
     Bien 'Module installé'
     Verifier-Relais
     Write-Host @"

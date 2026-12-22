@@ -12,6 +12,8 @@ Explique-lui ce que tu vas faire, et attends son accord avant de changer quoi qu
   fenêtre sans bord, corrige la souris et fait passer le réseau du jeu par un relais.
 - Le **relais** est un petit serveur chez l'ami. Les paquets de la partie passent par lui, sans chiffrement, et
   il voit l'adresse IP des joueurs. Son adresse et son mot de passe sont dans `SansBord.ini`.
+- L'installateur ajoute `HIGHDPIAWARE` pour ce programme dans `HKCU\Software\Microsoft\Windows NT\CurrentVersion\
+  AppCompatFlags\Layers`, pour que le jeu voie la vraie taille d'un écran agrandi par Windows (125 %, 150 %).
 - Le jeu crée aussi `%APPDATA%\Empires-entre-potes.ini`, une identité au hasard qui garde le même code.
 - `d3d8.dll` n'est **pas signée**. Son code source est public : https://github.com/Sutsikii/empires-moderne/tree/entre-potes
   (dossier `module/`). SHA-256 attendu : `{{SHA256}}`.
@@ -70,7 +72,7 @@ Le code de sortie est 0 si tout va bien, 1 en cas d'erreur. Les lignes `[!]` son
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File fichiers\installer.ps1 -Desinstaller -SansQuestion
 ```
-Retire les deux fichiers et remet l'ancienne `d3d8.dll` s'il y en avait une. Il reste seulement
+Retire les deux fichiers et le réglage d'affichage, et remet l'ancienne `d3d8.dll` s'il y en avait une. Il reste seulement
 `%APPDATA%\Empires-entre-potes.ini`, qu'on peut supprimer.
 
 ## Où en est le projet
