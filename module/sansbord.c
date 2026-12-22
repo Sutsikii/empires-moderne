@@ -26,6 +26,7 @@ typedef void *(WINAPI *Direct3DCreate8_t)(UINT);
 static HMODULE g_real;
 static char g_ini[MAX_PATH];
 static int g_borderless, g_clip, g_desktop, g_patched;
+static int g_active = 1;                                /* le jeu est l'application active */
 static HWND g_window;
 static WNDPROC g_game_proc;
 
@@ -74,30 +75,97 @@ static void centre(int w, int h, int *x, int *y)
     if (*y < mi.rcMonitor.top) *y = mi.rcMonitor.top;
 }
 
-static void clip_cursor(HWND w, BOOL on)
+/* ---- Souris ----
+ * Le jeu lit la position du curseur de Windows, mais en mode fenetre il prend aussi la souris en
+ * exclusivite avec DirectInput, ce qui fige ce curseur au milieu de l'ecran. On utilise donc le
+ * mode partage, que le jeu emploie deja en plein ecran. On rend aussi la souris quand on quitte
+ * le jeu, qui essaie sinon de la reprendre a chaque image. */
+#define MOUSE_REFRESH 3   /* rangs dans la table de la classe ISMouse */
+#define MOUSE_RESUME  4
+#define MOUSE_SUSPEND 6
+#define MOUSE_SHARED(mouse) (*(int *)((BYTE *)(mouse) + 0x04)) /* 0 = exclusif, 1 = partage */
+#define MOUSE_DEVICE(mouse) (*(void **)((BYTE *)(mouse) + 0x5C))
+#define DEVICE_UNACQUIRE 8
+
+typedef void (__thiscall *MouseCall_t)(void *);
+typedef HRESULT (WINAPI *Unacquire_t)(void *);
+static MouseCall_t g_mouse_refresh, g_mouse_resume;
+static void **g_mouse; /* gISMouse */
+
+static void clip_cursor(HWND w);
+
+static BOOL game_in_front(void)
+{
+    return !g_window || (g_active && GetForegroundWindow() == g_window);
+}
+
+/* Le mode ne peut changer que souris rendue. Le jeu la reprend ensuite de lui-meme. */
+static void share_mouse(void *mouse)
+{
+    void *device = MOUSE_DEVICE(mouse);
+    if (MOUSE_SHARED(mouse)) return;
+    MOUSE_SHARED(mouse) = 1;
+    ((Unacquire_t)(*(void ***)device)[DEVICE_UNACQUIRE])(device);
+    if (g_window) clip_cursor(g_window);
+}
+
+static void __fastcall my_mouse_refresh(void *mouse)
+{
+    share_mouse(mouse);
+    g_mouse_refresh(mouse);
+}
+
+static void __fastcall my_mouse_resume(void *mouse)
+{
+    share_mouse(mouse);
+    if (game_in_front()) g_mouse_resume(mouse);
+}
+
+static void watch_mouse(HMODULE engine)
+{
+    void **table = (void **)(void *)GetProcAddress(engine, "??_7ISMouse@@6B@");
+    void *refresh = (void *)my_mouse_refresh, *resume = (void *)my_mouse_resume;
+    if (g_mouse_resume || !table ||
+        table[MOUSE_REFRESH] != (void *)GetProcAddress(engine, "?Refresh@ISMouse@@UAEXXZ") ||
+        table[MOUSE_RESUME] != (void *)GetProcAddress(engine, "?Resume@ISMouse@@UAEXXZ") ||
+        table[MOUSE_SUSPEND] != (void *)GetProcAddress(engine, "?Suspend@ISMouse@@UAEXXZ")) return;
+    g_mouse = (void **)(void *)GetProcAddress(engine, "?gISMouse@@3PAVISMouse@@A");
+    g_mouse_refresh = (MouseCall_t)table[MOUSE_REFRESH];
+    g_mouse_resume = (MouseCall_t)table[MOUSE_RESUME];
+    poke(&table[MOUSE_REFRESH], &refresh, sizeof refresh);
+    poke(&table[MOUSE_RESUME], &resume, sizeof resume);
+}
+
+static void release_mouse(void)
+{
+    if (g_mouse_resume && g_mouse && *g_mouse) ((MouseCall_t)(*(void ***)*g_mouse)[MOUSE_SUSPEND])(*g_mouse);
+    ClipCursor(NULL);
+}
+
+static void clip_cursor(HWND w)
 {
     RECT r;
-    if (!g_clip) return;
-    if (on && !IsIconic(w) && GetClientRect(w, &r)) {
+    if (g_clip && game_in_front() && !IsIconic(w) && GetClientRect(w, &r)) {
         MapWindowPoints(w, NULL, (POINT *)&r, 2);
         ClipCursor(&r);
-    } else {
-        ClipCursor(NULL);
     }
 }
 
 static LRESULT CALLBACK window_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp)
 {
-    LRESULT res = CallWindowProcA(g_game_proc, w, msg, wp, lp);
+    LRESULT res;
+    if (msg == WM_ACTIVATEAPP) g_active = wp != 0;
+    res = CallWindowProcA(g_game_proc, w, msg, wp, lp);
     switch (msg) {
-    case WM_ACTIVATEAPP: clip_cursor(w, wp != 0); break;
-    case WM_SETFOCUS:
-    case WM_LBUTTONDOWN: clip_cursor(w, TRUE); break;
-    case WM_KILLFOCUS:
-    case WM_DESTROY:     clip_cursor(w, FALSE); break;
-    case WM_WINDOWPOSCHANGED:
-        if (GetForegroundWindow() == w) clip_cursor(w, TRUE);
+    case WM_ACTIVATEAPP:
+        if (wp) clip_cursor(w);
+        else release_mouse();
         break;
+    case WM_KILLFOCUS:
+    case WM_DESTROY:          release_mouse(); break;
+    case WM_SETFOCUS:
+    case WM_LBUTTONDOWN:
+    case WM_WINDOWPOSCHANGED: clip_cursor(w); break;
     }
     return res;
 }
@@ -329,6 +397,7 @@ static void setup(void)
         }
         hook_import(engine, "USER32.dll", "AdjustWindowRect", my_AdjustWindowRect);
         hook_import(engine, "USER32.dll", "SetWindowPos", my_SetWindowPos);
+        watch_mouse(engine);
         g_patched = 1;
     }
     /* Le jeu recharge ses modules video : a refaire a chaque fois. */

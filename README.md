@@ -12,11 +12,11 @@ Il faut ta propre copie du jeu, version GOG 1.3. **Ce dépôt ne contient aucun 
 
 ## Où en est-on
 
-Rien n'est encore validé sous Windows. Une première version du module plantait au démarrage. La version actuelle corrige ce plantage et fonctionne sous Wine, mais attend son essai sous Windows.
+Le mode sans bord marche sous Windows 11 en 1920x1080. La correction de la souris figée attend son essai sous Windows. Les autres chantiers écrits restent à valider en jeu.
 
 | Chantier | État |
 |---|---|
-| Fenêtré sans bord | écrit, à valider sous Windows |
+| Fenêtré sans bord | marche sous Windows 11, souris à revalider |
 | Écrans larges et mini-carte | écrit, à valider sous Windows |
 | Mémoire portée à 4 Go | écrit, à valider en jeu |
 | Les 10 autres | à faire |
