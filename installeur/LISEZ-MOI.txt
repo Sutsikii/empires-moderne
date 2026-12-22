@@ -1,0 +1,33 @@
+﻿EMPIRES ENTRE POTES
+===================
+
+Pour jouer ensemble par Internet avec un simple code, et avoir le jeu en
+fenêtre sans bord. Il te faut ta propre copie du jeu, version 1.3 (GOG).
+
+INSTALLER
+  1. Extrais tout le zip (clic droit, puis « Extraire tout »).
+  2. Double-clique sur Installer.bat.
+     Si Windows affiche « Windows a protégé votre ordinateur », clique sur
+     « Informations complémentaires », puis « Exécuter quand même » : il le
+     fait pour les fichiers venus d'Internet qu'il ne connaît pas.
+  3. Dis oui quand il propose de lancer le jeu.
+  Les fois suivantes, lance le jeu comme d'habitude.
+
+OU LAISSER CLAUDE LE FAIRE
+  Ouvre le dossier extrait dans Claude Code (ou l'application Claude, avec
+  accès à ce dossier), et écris :
+     Lis POUR-CLAUDE.md et aide-moi à installer.
+
+JOUER
+  Rejoindre : Multiplayer, « Join By IP Address », puis le code à six
+              chiffres de ton pote.
+  Inviter   : crée la partie. « Show my IP address » affiche ton code.
+  Si Windows demande d'autoriser le jeu sur le réseau, accepte.
+
+CE QUE ÇA CHANGE
+  Deux fichiers sont ajoutés à côté du jeu : d3d8.dll et SansBord.ini. Aucun
+  fichier du jeu n'est modifié. En partie, les échanges passent par le serveur
+  du pote qui t'a envoyé ce zip.
+  Pour tout enlever : Desinstaller.bat.
+
+  Ne publie pas ce zip : il contient le mot de passe de ce serveur.

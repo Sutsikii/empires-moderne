@@ -1,0 +1,4 @@
+# Windows attend des fins de ligne CRLF, et git ne doit pas y toucher.
+*.bat -text
+*.ps1 -text
+*.txt -text

@@ -29,6 +29,7 @@ Le détail de chaque chantier est dans [docs/chantiers.md](docs/chantiers.md).
 |---|---|
 | `module/` | le module `d3d8.dll` : source en C, réglages, script de compilation |
 | `relais/` | jouer entre potes avec un code de partie, sans ouvrir de port (prototype) |
+| `installeur/` | le zip à envoyer à un pote : installation en double-clic, et un guide pour son Claude |
 | `memoire/` | le script qui crée une copie du jeu acceptant 4 Go de mémoire |
 | `carte/` | la carte du code du jeu, à regarder dans un navigateur |
 | `outils/` | les scripts qui fabriquent la carte |
