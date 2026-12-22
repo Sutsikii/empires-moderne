@@ -35,6 +35,7 @@
 #define POPULATION_LIMIT 0x005CCC94               /* fonction du jeu */
 #define POPULATION_PER_PLAYER ((volatile int *)0x0099EF38)
 #define MAX_POPULATION   40000                    /* affiche a l'ecran, pour toutes les civilisations */
+#define MAX_AI_CITIZENS  60                       /* plafond prevu par les developpeurs pour un ordinateur */
 #define PLAYER_POWERS    0xD08
 #define PLAYER_CIV       0xD58
 #define PLAYER_HOUSES    0xE9C
@@ -87,6 +88,7 @@ typedef void *(__thiscall *Message_t)(void *, DWORD, DWORD, void *);
 typedef BYTE  (__thiscall *SlotClient_t)(void *, DWORD);
 typedef void *(__thiscall *Box_t)(void *, void *, int, int, int, int, int);
 typedef int   (__thiscall *Take_t)(void *, int);
+typedef int   (__thiscall *Count_t)(void *);
 
 #define text_from_chars  ((FromChars_t)IMPORT(0x007E48AC))
 #define text_free        ((Void0_t)IMPORT(0x007E48A8))
@@ -108,6 +110,7 @@ typedef int   (__thiscall *Take_t)(void *, int);
 #define message_box      ((Box_t)0x0077DF2B)
 #define slot_client      ((SlotClient_t)0x00512E35)
 #define take_resource    ((Take_t)0x006F3EE0)
+#define citizen_target   ((Count_t)0x004B0FB2)
 #define civilization     ((BYTE *(__cdecl *)(DWORD))0x00417A99)
 
 static volatile BYTE g_known[256];                /* version annoncee par chaque joueur connecte */
@@ -153,6 +156,14 @@ static int __fastcall my_population_limit(BYTE *player, void *unused, int withou
         return limit;
     houses = *(int *)(player + PLAYER_HOUSES) + bonus;
     return limit < houses ? limit : houses;
+}
+
+/* Paysans voulus par un ordinateur : une part de sa population maximale. Avec 40 000, il en voulait 200
+ * et les entassait sur un gisement qui ne se vide plus. */
+static int __fastcall my_citizen_target(void *ai)
+{
+    int wanted = citizen_target(ai);
+    return active_rules() & RULE_POPULATION && wanted > MAX_AI_CITIZENS ? MAX_AI_CITIZENS : wanted;
 }
 
 /* ---- Salon ---- */
@@ -377,6 +388,9 @@ static const struct { DWORD at, from; void *to; } calls[] = {
     { 0x006ED8C6, 0x006F3EE0, my_take },          /* recolte normale */
     { 0x006EDA98, 0x006F3EE0, my_take },          /* perte quand trop d'ouvriers recoltent */
     { 0x006DD8C5, 0x006F3EE0, my_take },          /* mines automatiques */
+    { 0x00439DDC, 0x004B0FB2, my_citizen_target },
+    { 0x0047AAC0, 0x004B0FB2, my_citizen_target },
+    { 0x004B33D7, 0x004B0FB2, my_citizen_target },
     { 0x0068BB67, 0x0068BC31, my_can_start },
     { 0x0068C286, 0x0068BC31, my_can_start },
     { 0x0068CBF1, 0x0068CFBD, my_attach_events },

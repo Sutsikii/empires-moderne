@@ -429,8 +429,17 @@ static HMODULE WINAPI my_LoadLibraryExA(LPCSTR name, HANDLE file, DWORD flags)
     return m;
 }
 
+/* Le jeu choisit ses calculs de matrices selon le processeur, et la partie en depend : deux PC qui
+ * choisissent autrement se desynchronisent. On cache 3DNow!, que seuls de vieux AMD ont encore. */
+static BOOL WINAPI my_IsProcessorFeaturePresent(DWORD feature)
+{
+    return feature != PF_3DNOW_INSTRUCTIONS_AVAILABLE && IsProcessorFeaturePresent(feature);
+}
+
 static void add_option(HMODULE engine)
 {
+    hook_import(GetModuleHandleA(NULL), "KERNEL32.dll", "IsProcessorFeaturePresent", my_IsProcessorFeaturePresent);
+    hook_import(engine, "KERNEL32.dll", "IsProcessorFeaturePresent", my_IsProcessorFeaturePresent);
     hook_import(engine, "KERNEL32.dll", "LoadLibraryA", my_LoadLibraryA);
     hook_import(engine, "KERNEL32.dll", "LoadLibraryExA", my_LoadLibraryExA);
     potes_watch(g_ini);

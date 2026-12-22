@@ -16,11 +16,18 @@ Chaque PC calcule toute la partie. Une règle active chez un seul joueur désync
 
 Limite connue : le contrôle porte sur les règles du salon. Pour reprendre à plusieurs une **sauvegarde** faite avec ces règles, tout le monde doit avoir le module, et rien ne le vérifie.
 
-## Désynchronisation du 22/12, cause pas encore trouvée
+## Désynchronisation du 22/12, pas reproduite
 
 Une partie en ligne à deux joueurs et deux ordinateurs, avec les deux règles, s'est désynchronisée après une vingtaine de minutes. Une partie sans ordinateurs ni règles avait tenu plus de 30 minutes.
 
-Écarté sur les 80 premières secondes de jeu rejouées depuis une sauvegarde : le dézoom, la position de la caméra et le joueur local. La somme de contrôle et le tirage au hasard restent identiques. L'essai ne contient aucun ordre de joueur. Prochaine étape : comparer les fichiers `OOS ….log` des deux PC.
+Les fichiers `OOS ….log` des deux PC portent sur le même instant, avec le même tirage au hasard et le même nombre d'ordres. Une trentaine d'éléments sur 821 diffèrent, surtout dans une foule de 140 paysans d'un ordinateur, entassés sur un seul gisement, avec des positions qui diffèrent au centième.
+
+Établi :
+
+- Un ordinateur veut une part de sa population maximale en paysans, 200 au plus. Avec 40 000 de population il visait ces 200, et un gisement sans fin ne les disperse jamais. Le module arrête maintenant leur production à partir de 60, le plafond prévu dans les réglages du jeu. Mesuré depuis une sauvegarde où il en avait 112 : il y reste, alors que sans ce plafond il continue de monter (132 au relevé suivant).
+- La simulation utilise une multiplication de matrices que le jeu choisit selon le processeur (3DNow!, SSE2, SSE ou calcul classique). Avec deux choix différents, une position change dans la minute. Le module cache 3DNow!, donc tous les processeurs avec SSE2 font le même choix.
+
+Pas établi : que l'un des deux soit la cause. Rejouée dans deux jeux à la fois, la même foule ne diverge pas, même avec un autre joueur local, une autre vue et une souris très active.
 
 ## Vérifier
 
