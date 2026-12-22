@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "potes.h"
+#include "regles.h"
 
 #define FULLSCREEN_FLAG   ((volatile BYTE *)0x0099EA96) /* options globales, octet "Full Screen Mode" */
 #define GAME_WIDTH        ((volatile DWORD *)0x0099EA2C)
@@ -252,7 +253,6 @@ static void redirect_resets(void)
 /* ---- Case "Borderless Window" dans Game Settings > Video ----
  * Le jeu contient une case "Vertical Sync" cachee, qu'il n'utilise nulle part.
  * On la rend visible sous la liste des resolutions et on lui donne ce role. */
-#define UI_RECORD_SIZE   944
 #define UI_VSYNC_ID      1650
 #define UI_VSYNC_INDEX   85
 #define UI_MINIMAP_ID    402
@@ -343,6 +343,7 @@ static BOOL WINAPI my_ReadFile(HANDLE f, LPVOID buf, DWORD n, LPDWORD got, LPOVE
     BOOL ok = ReadFile(f, buf, n, got, ov);
     BYTE *r = buf;
     if (!ok || n != UI_RECORD_SIZE || !got || *got != n) return ok;
+    regles_ui_record(r);
     if (*(DWORD *)(r + 656) == UI_MINIMAP_ID && !strncmp((char *)r, "SRMMiniMap", 10))
         square_minimap((float *)(r + 632));
     if (*(DWORD *)(r + 656) == UI_VSYNC_ID && !strcmp((char *)r, "GS Vsync Checkbox")) {
@@ -358,7 +359,7 @@ static int WINAPI my_LoadStringA(HINSTANCE inst, UINT id, LPSTR out, int max)
 {
     const char *text = id == TEXT_LABEL ? "Borderless Window"
                      : id == TEXT_HELP ? "Runs the game in a window without borders. Takes effect the next time you start the game."
-                     : NULL;
+                     : regles_text(id);
     if (!text || !out || max <= 0) return LoadStringA(inst, id, out, max);
     lstrcpynA(out, text, max);
     return lstrlenA(out);
@@ -437,6 +438,7 @@ static void add_option(HMODULE engine)
     hook_import(engine, "USER32.dll", "LoadStringA", my_LoadStringA);
     if (!memcmp(ONLY_4_3_JNE, "\x75\x09\x51\x8B", 4)) poke(ONLY_4_3_JNE, "\x90\x90", 2);
     if (*(DWORD *)MAX_LIST_WIDTH == 1600) poke(MAX_LIST_WIDTH, "\x80\x07\0\0", 4); /* 1920 */
+    regles_setup();
     redirect_call(0x0067D499, (void *)g_apply, my_apply);
     redirect_call(0x0067D8A8, (void *)g_apply, my_apply);
     redirect_call(0x0067E442, g_populate, populate_stub);
