@@ -10,7 +10,7 @@ Constats tirés de la lecture du code, sauf mention contraire. Ce fichier est pr
 
 **Dans le code.** Le mode fenêtré existe déjà dans le code, sous le réglage caché Full Screen Mode. Il n'est dans aucun menu.
 
-**La suite.** Un module ajouté à côté du jeu active ce mode, retire le cadre et ajoute une case dans Game Settings, onglet Video. Une première version plantait sous Windows. La version corrigée fonctionne sous Wine, mais n'est pas encore validée sous Windows.
+**La suite.** Un module ajouté à côté du jeu active ce mode, retire le cadre et ajoute une case dans Game Settings, onglet Video. Le mode sans bord marche sous Windows 11 en 1920x1080. Premier essai : la souris restait bloquée au milieu de l'écran après Alt+Tab. Le module la rend maintenant dès qu'on quitte le jeu, à revalider sous Windows.
 
 **Cases concernées :** `DX8Screen`, `DX8TnLScreen`, `GEWindow`, `EEUIEGSEVideoTab`
 
